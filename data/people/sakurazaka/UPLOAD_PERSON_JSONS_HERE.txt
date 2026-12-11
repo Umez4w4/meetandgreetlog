@@ -1,0 +1,1 @@
+UPLOAD FOLDER: Put individual *.person.json files for 櫻坂46 here (not ZIP files).

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6edf9"><title>Meeguri Atelier ♡ — Home</title><link rel="stylesheet" href="./assets/home.css"></head>
+<body>
+<header class="top"><a class="brand" href="./index.html"><span class="logo">✿</span><span>Meeguri Atelier <em>♡</em><small>YOUR EVENT DIARY & REPORT STUDIO</small></span></a><span class="small-label">GITHUB PAGES EDITION</span></header>
+<main>
+<section class="hero"><div class="eyebrow">MEMORIES, COLOURS & CONVERSATIONS</div><h1>推しとの記録を、<br><em>ひとつの場所に。</em></h1><p>イベント参加履歴、ミーグリレポ、メンバー別の累積ランキング。アップロードしたテンプレートと人物JSONを、PCでもスマートフォンでも利用できます。</p><div class="hero-links"><a href="./event-diary.html" class="button main">イベントを記録する <span>→</span></a><a href="./report-editor.html" class="button">ミーグリレポを作る <span>→</span></a></div></section>
+<section class="cards" aria-label="アプリメニュー">
+<a class="card" href="./event-diary.html"><div class="symbol pink">◷</div><div class="card-top">01 · EVENT DIARY</div><h2>イベント履歴 ♡</h2><p>ミーグリ・リアミ・ライブなどの参加記録。カレンダー、複数イベント、人物写真付きの選択。</p><span class="card-cta">記録ページを開く ↗</span></a>
+<a class="card" href="./report-editor.html"><div class="symbol violet">✎</div><div class="card-top">02 · DIALOGUE STUDIO</div><h2>ミーグリレポ</h2><p>会話をタップで追加。記録済みイベントと連携し、グループ別テンプレートから PNG を出力。</p><span class="card-cta">レポート編集を開く ↗</span></a>
+<a class="card" href="./ranking.html"><div class="symbol peach">⌁</div><div class="card-top">03 · TIMELINE</div><h2>累積ランキング</h2><p>イベント参加回数を滑らかな２色ラインで表示。表示人数と時間軸ズームをカスタマイズ。</p><span class="card-cta">グラフを開く ↗</span></a>
+</section>
+<section class="setup"><div><div class="eyebrow">REPOSITORY LIBRARY</div><h2>JSONファイルの置き場所</h2><p>この公開サイトには、最初から人物JSONやテンプレートJSONは同梱していません。GitHub リポジトリの下記フォルダに追加すると、公開時に自動検出されます。</p></div><div class="folders"><div class="folder">📁 <code>data/templates/</code><small>グループ別の <code>*.template.json</code></small></div><div class="folder">📁 <code>data/people/sakurazaka/</code><small>櫻坂46 の <code>*.person.json</code></small></div><div class="folder">📁 <code>data/people/hinatazaka/</code><small>日向坂46</small></div><div class="folder">📁 <code>data/people/nogizaka/</code><small>乃木坂46</small></div><div class="folder">📁 <code>data/people/others/</code><small>その他のメンバー</small></div></div><div class="library-status" id="libraryStatus" aria-live="polite">カタログを確認しています…</div></section>
+<section class="note"><strong>保存先について</strong><p>人物とテンプレートのJSONはリポジトリから読み込みます。新しいイベントとレポートの下書きは、この端末のブラウザ内に保存されます。PCとスマートフォンでは自動同期されないため、履歴JSON・レポートJSONを定期的にバックアップしてください。</p></section>
+</main><footer>Meeguri Atelier ♡ · <a href="./event-diary.html">Diary</a> · <a href="./report-editor.html">Report</a> · <a href="./ranking.html">Ranking</a></footer>
+<script src="./data/catalog.js"></script>
+<script>const c=window.MEEGURI_CATALOG||{people:[],templates:[]};document.getElementById('libraryStatus').textContent=`カタログ: 人物 ${c.people.length}件 ／ テンプレート ${c.templates.length}件。JSON追加後は GitHub Pages が再公開されると更新されます。`;</script>
+</body></html>

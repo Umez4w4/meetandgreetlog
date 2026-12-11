@@ -1,0 +1,1 @@
+UPLOAD FOLDER: Put your original Meeguri *.template.json files here. No JSON files are included in the starter ZIP.

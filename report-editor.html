@@ -1,0 +1,121 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ミーグリレポ | Meeguri Atelier ♡</title>
+<link rel="stylesheet" href="./assets/chronicle.css"><link rel="stylesheet" href="./assets/site.css"></head>
+<body class="hist-show-history site-report" data-site-page="report">
+<nav class="site-global-nav" aria-label="Website pages">
+<a href="./index.html" data-page-link="home">⌂ ホーム</a>
+<a href="./event-diary.html" data-page-link="diary">◷ イベント履歴</a>
+<a href="./report-editor.html" data-page-link="report">♡ レポート作成</a>
+<a href="./ranking.html" data-page-link="ranking">⌁ 累積ランキング</a>
+</nav>
+<section class="site-library" id="siteLibrary" aria-label="Repository JSON library">
+ <div class="site-library-heading"><div><strong>Repository Library <span class="site-small">／JSON ファイルはサイト内で自動読み込み</span></strong><div class="site-dim" id="siteLibraryStatus" aria-live="polite">リポジトリ内の JSON を確認しています…</div></div>
+ <button class="site-small-button" type="button" id="siteReloadProfiles" title="JSON ライブラリを再読み込み">↻ 人物を更新</button></div>
+ <div class="site-template-actions" id="siteTemplateChoices"></div>
+</section>
+<header class="lite-head"><div class="lite-brand">✿ Meeguri Atelier <em>♡</em><span class="lite-sub">CHRONICLE · REPORTS · STATS</span></div><nav class="hist-tabs" aria-label="機能の切り替え"><button id="histNavHistory" type="button" role="tab" aria-selected="true" class="is-active">✿ イベント履歴・統計</button><button id="histNavReport" type="button" role="tab" aria-selected="false">♡ ミーグリレポ</button></nav><div class="lite-top-actions"><button class="lite-btn" id="liteSwitchTemplate">⇧ テンプレート</button><button class="lite-btn" id="liteSaveProject">⌑ JSON 保存</button><button class="lite-btn accent" id="liteExportPng">⇩ PNG 出力</button></div></header>
+<header class="header"><div class="headinner"><div class="logo"><div class="logo-icon">✿</div><div><div class="logo-name">Meeguri Atelier <span style="color:#e69cc4">♡</span></div><div class="logo-sub">ミーグリレポ MAKER · DESIGN STUDIO</div></div></div><nav class="main-tabs"><button class="tab active" data-mode="template">✧ テンプレート編集</button><button class="tab" data-mode="report">♡ レポート入力</button><button class="tab" data-mode="people">◉ 人物管理</button></nav><div class="head-actions"><button class="btn" id="exportSvg">⇩ SVG</button><button class="btn primary" id="exportPng">⇩ PNG 出力</button><span class="status" id="saveStatus">編集内容はこのブラウザに自動保存</span></div></div></header>
+<section id="historyPage" class="hist-page" hidden><div class="site-ranking-heading"><small>03 / MEMBER TIMELINE</small><h1>メンバー別の累積参加回数 ♡</h1><p>参加履歴から自動集計。表示人数と期間ズームを変更し、チャート PNG を保存できます。</p></div>
+ <div class="hist-heading"><div><div class="hist-eyebrow">✿ YOUR MEET & GREET DIARY</div><h1>イベントの記録 <em>♡</em></h1><p>参加したイベントと会ったメンバーを記録。カレンダーと累積グラフに自動反映されます。</p></div><div class="hist-head-actions"><label class="hist-btn">⇧ 人物JSON・ZIPを一括追加<input id="histPeopleFiles" type="file" accept=".person.json,.json,.zip,application/json,application/zip" multiple hidden></label><button class="hist-btn" id="histExportHistory" type="button">⇩ 履歴 JSON 保存</button><label class="hist-btn hist-primary">⇧ 履歴 JSON を開く<input id="histImportHistory" type="file" accept=".json,application/json" hidden></label></div></div>
+ <div class="hist-metrics-row" id="histKpis"></div>
+ <div class="hist-layout">
+  <aside class="hist-editor-col">
+   <section class="hist-panel"><header class="hist-panel-h"><div><small>01 · EVENT LOG</small><h2 id="histFormTitle">イベントを追加</h2></div><button id="histNewEvent" class="hist-mini-btn" type="button">＋ 新規</button></header>
+    <form id="histEventForm" class="hist-form">
+     <div class="hist-field"><label>グループ</label><div id="histGroupButtons" class="hist-segments" role="group" aria-label="グループ"></div></div>
+     <div class="hist-field"><label for="histEventType">イベントの種類</label><select id="histEventType"><option value="meeguri">ミーグリ</option><option value="real">リアミ</option><option value="live">ライブ</option><option value="other">その他</option></select></div>
+     <div class="hist-two"><div class="hist-field"><label for="histEventDate">日付</label><input id="histEventDate" type="date" required></div><div class="hist-field"><label for="histVenue">会場</label><input id="histVenue" type="text" placeholder="オンライン / 幕張メッセ"></div></div>
+     <div id="histMeetFields" class="hist-two"><div class="hist-field"><label for="histSingle">シングル（番号）</label><input id="histSingle" type="number" min="1" max="200" step="1" placeholder="例：43"></div><div class="hist-field"><label for="histSession">部数</label><select id="histSession"><option value="">部を選択</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div></div>
+     <div class="hist-field" id="histOtherTitleWrap" hidden><label for="histEventTitle">イベント名（任意）</label><input id="histEventTitle" type="text" placeholder="ライブ・イベント名"></div>
+     <div class="hist-divider"></div>
+     <div class="hist-field"><div class="hist-field-head"><label>参加メンバー</label><label class="hist-check" id="histAllWrap" hidden><input type="checkbox" id="histSelectAll"> 全員を選択</label></div><input id="histMemberSearch" type="search" placeholder="名前を検索（日本語 / Romaji）"><div id="histMemberGallery" class="hist-member-gallery"></div><div class="hist-select-note" id="histSelectionHint">ミーグリ・リアミは1人を選択してください。</div></div>
+     <div class="hist-divider"></div>
+     <div class="hist-two"><div class="hist-field"><label for="histTickets">枚数（空欄可）</label><input type="number" min="0" max="999" id="histTickets" placeholder="未入力"></div><div class="hist-field"><label>採点 · ☆ ★</label><div id="histScoreControl" class="hist-rating-edit"></div></div></div>
+     <div class="hist-field"><label>対応 · ♡ ♥</label><div id="histResponseControl" class="hist-rating-edit"></div></div>
+     <div class="hist-form-actions"><button class="hist-btn hist-primary" type="submit" id="histSaveEvent">✿ イベントを保存</button><button class="hist-btn hist-danger" type="button" id="histDeleteEvent" hidden>削除</button></div>
+     <p id="histFormHint" class="hist-hint">履歴はこのブラウザに一時保存されます。大切な記録は「履歴 JSON 保存」でバックアップしてください。</p>
+    </form>
+   </section>
+   <section class="hist-panel"><header class="hist-panel-h"><div><small>02 · PERSON LIBRARY</small><h2>人物プロフィール <span id="histProfileCount"></span></h2></div></header><div class="hist-library"><p>人物JSONを複数選択、または以前の ZIP パックを取り込めます。イベント履歴とレポートの話者選択は取込済みJSONのメンバーのみ使用します。</p><input id="histProfileSearch" type="search" placeholder="名前で絞り込み"><div id="histProfilePreview" class="hist-profile-list"></div><p id="histImportStatus" class="hist-hint">レポートの話者一覧には、取り込んだ人物JSONだけが表示されます。</p></div></section>
+  </aside>
+  <main class="hist-main-col">
+   <section class="hist-panel hist-calendar-panel"><header class="hist-panel-h"><div><small>03 · CALENDAR</small><h2>参加カレンダー</h2></div><div class="hist-cal-nav"><button type="button" data-hist-month="-1" aria-label="前の月">‹</button><strong id="histMonthLabel"></strong><button type="button" data-hist-month="1" aria-label="次の月">›</button><button type="button" id="histToday">今日</button></div></header><div id="histCalendar" class="hist-calendar"></div><div class="hist-calendar-legend"><span>● ミーグリ</span><span>● リアミ</span><span>● ライブ</span><span>● その他</span></div></section>
+   <section class="hist-panel hist-list-panel"><header class="hist-panel-h"><div><small>04 · RECORDS</small><h2>イベント履歴</h2></div><span id="histListCount" class="hist-soft-pill">0 件</span></header><div class="hist-list-toolbar"><select id="histListFilter"><option value="all">すべての種類</option><option value="meeguri">ミーグリ</option><option value="real">リアミ</option><option value="live">ライブ</option><option value="other">その他</option></select><select id="histListGroup"><option value="all">全グループ</option><option value="Sakurazaka46">櫻坂46</option><option value="Hinatazaka46">日向坂46</option><option value="Nogizaka46">乃木坂46</option><option value="other">その他</option></select></div><div id="histEventList" class="hist-event-list"></div></section>
+   <section class="hist-panel hist-chart-panel"><header class="hist-panel-h"><div><small>05 · STORY OF MEETINGS</small><h2>メンバー別・累積参加回数 <span class="hist-flower">✧</span></h2><p>Ranking Bloom と同じ、なめらかな2色のラインと丸いアバター。</p></div><div class="hist-chart-controls"><label><input type="checkbox" id="histIncludeOthers" checked> その他も計上</label><label><input type="checkbox" id="histIncludeLive"> ライブも計上</label><label class="hist-count-control" for="histChartLimit">表示人数 <input id="histChartLimit" type="number" inputmode="numeric" min="1" max="200" step="1" value="10" aria-label="グラフに表示する上位人数、空欄で全員"> 人 <small>空欄＝全員</small></label><span class="hist-showing" id="histChartShowing" aria-live="polite"></span><button id="histChartPng" type="button" class="hist-mini-btn">⇩ Chart PNG</button></div></header><div class="hist-zoom-toolbar"><span class="hist-zoom-hint">近い日付も見分けられる自動間隔。＋ / − で拡大・縮小、Fit で全期間を表示。</span><div class="hist-time-zoom" role="group" aria-label="累積参加回数グラフの時間軸ズーム"><span class="hist-zoom-label">期間ズーム</span><button type="button" class="hist-zoom-btn" id="histZoomOut" title="時間軸を縮小" aria-label="時間軸を縮小">−</button><input id="histZoomSlider" type="range" min="0" max="100" step="1" value="65" aria-label="時間軸の拡大率" aria-valuetext="100%"><output id="histZoomValue" for="histZoomSlider">100%</output><button type="button" class="hist-zoom-btn" id="histZoomIn" title="時間軸を拡大" aria-label="時間軸を拡大">+</button><button type="button" class="hist-zoom-fit" id="histZoomFit" title="時間軸を画面の幅に合わせる">Fit</button></div></div><div class="hist-chart-scroll" id="histChartScroll"><svg id="histChart" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="メンバー別累積イベント参加回数"></svg></div><div id="histChartLegend" class="hist-chart-legend"></div><div id="histMemberTotals" class="hist-totals"></div><p class="hist-chart-foot">近い日付の重なりを防ぐため、期間の長短は圧縮表示します。正確な日付は横軸のラベル・記録で確認できます。初期設定はミーグリ・リアミ・その他を計上します。</p></section>
+  </main>
+ </div>
+</section>
+
+<div class="workspace">
+<aside class="lite-sidebar" id="liteSidebar">
+<section class="lite-card"><h2>01 · 話者を選択</h2><div class="lite-body"><p class="lite-help">話者を選択し、キャンバスをクリックしてセリフを追加。編集ポップアップ内でも話者を変更できます。</p><div class="lite-field"><label>名前から探す</label><input id="liteSearch" type="search" placeholder="名前を検索（日本語 / Romaji）"></div><div class="lite-field"><label id="liteMemberGalleryLabel">話者 · 人物JSONの取込済みメンバー（期生別）</label><div id="litePersonSelect" class="lite-member-gallery lite-left-gallery" role="group" aria-labelledby="liteMemberGalleryLabel"></div></div><label class="lite-file lite-import-people">⇧ 人物JSON / ZIP を追加（複数選択可）<input id="litePeopleImport" type="file" accept=".json,.person.json,.zip,application/json,application/zip" multiple></label><p id="litePeopleImportNote" class="lite-muted" aria-live="polite">イベント履歴の人物プロフィールと共通です。</p><div id="litePersonPreview"></div><button class="lite-btn" id="liteAddLine" type="button" style="width:100%">＋ セリフを追加</button></div></section>
+<section class="lite-card" id="liteIdolCard"><h2>02 · アイドルの写真</h2><div class="lite-body"><p class="lite-help">「話者」で選択したメンバーの写真を変更します。ほかのメンバーの写真には影響しません。</p><div class="lite-idol-preview-line"><div class="lite-idol-thumb" id="liteIdolThumb" aria-label="選択中のメンバーの写真"></div><div class="lite-idol-description"><strong id="liteIdolPhotoName">メンバーを選択</strong><span id="liteIdolPhotoStatus">テンプレートの写真を表示します</span></div></div><label class="lite-file" id="liteIdolPhotoLabel">⇧ アイドルの写真をアップロード・変更<input id="liteIdolPhotoInput" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label><div class="lite-line" style="justify-content:flex-end;margin-top:8px"><button class="lite-btn" id="liteIdolPhotoClear" type="button" style="min-height:29px;font-size:11px;padding:5px 9px">写真を削除</button></div><p class="lite-muted">変更した写真は画像データとしてレポートJSONに保存されます。</p></div></section>
+<section class="lite-card" id="liteIntroCard"><details class="lite-details" id="liteIntroDetails" open><summary>03 · 中央アイドル紹介</summary><div class="lite-body">
+<p class="lite-help">会話の最初にアイドルの写真と<strong>フルネーム（日本語）</strong>を中央配置します。オンにすると、以降のアイドルアイコンの小さな名前は非表示になります。</p>
+<label class="lite-intro-switch"><input type="checkbox" id="liteIntroEnabled"><span>中央紹介を表示する</span></label>
+<div class="lite-idol-preview-line lite-intro-person"><div class="lite-idol-thumb" id="liteIntroThumb">✿</div><div class="lite-idol-description"><strong id="liteIntroStatus">アイドル未設定</strong><span>下の一覧から直接選べます（会話の話者は変わりません）</span></div></div>
+<div class="lite-intro-picker-title">中央に表示するアイドルを選択 · 期生別</div>
+<input type="search" id="liteIntroSearch" placeholder="名前を検索（日本語 / Romaji）" aria-label="中央アイドルを検索">
+<div id="liteIntroGallery" class="lite-member-gallery lite-intro-gallery" role="group" aria-label="中央紹介に使うアイドルを選択"></div>
+<p class="lite-intro-help">アイコンをクリックすると中央紹介に設定されます。左上の会話の話者は変更されません。</p>
+<label class="lite-file" style="margin-top:8px">⇧ 人物プリセットJSONを読み込む<input id="liteIntroPersonFile" type="file" accept=".json,.person.json,application/json"></label>
+<div class="lite-field" style="margin-top:12px"><label for="liteIntroFullName">日本語フルネーム（姓＋名）</label><input id="liteIntroFullName" type="text" placeholder="例：井上和" maxlength="32"></div>
+<div class="lite-field"><label for="liteIntroFont">名前のフォント（標準：セリフと同じ）</label><select id="liteIntroFont"><option value="__dialogue__">セリフと同じフォント</option></select></div>
+<div class="lite-two"><div class="lite-field"><label for="liteIntroSize">名前の文字サイズ（px）</label><input type="number" id="liteIntroSize" min="18" max="86" step="1" value="38"></div><div class="lite-field"><label for="liteIntroColor">名前の文字色</label><input type="color" id="liteIntroColor" value="#8e62aa"></div></div>
+<div class="lite-two"><div class="lite-field"><label for="liteIntroAvatarSize">中央アイコンの直径（px）</label><input type="number" id="liteIntroAvatarSize" min="50" max="240" step="2" value="116"></div><div class="lite-field"><label for="liteIntroBottomGap">紹介と最初のセリフの間隔（px）</label><input type="number" id="liteIntroBottomGap" min="0" max="200" step="2" value="32"></div></div>
+<p class="lite-muted">フォント、人物写真、ペンライト色、丸いアイコンの形状はレポートJSONに保存されます。人物JSONは写真も含めて読み込めます。</p>
+</div></details></section>
+<section class="lite-card"><h2>04 · 自分のアイコン</h2><div class="lite-body"><div class="lite-segment"><button id="liteModePhoto" class="active" type="button">◉ 写真</button><button id="liteModeName" type="button">✎ 名前</button></div><div id="liteMyPhotoSection"><label class="lite-file">⇧ 自分の写真を選択<input type="file" id="liteMyPhotoInput" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label><p class="lite-muted" id="litePhotoNote">写真はレポートJSONに埋め込まれます。</p></div><div id="liteMyNameSection" style="display:none" class="lite-field"><label>アイコン内に表示する名前</label><input type="text" id="liteMyName" placeholder="例：私" maxlength="12"></div><div class="lite-two" style="margin-top:11px"><div class="lite-field"><label>ペンライト色 ①</label><input type="color" id="liteMyColor1" value="#e29cc5"></div><div class="lite-field"><label>ペンライト色 ②</label><input type="color" id="liteMyColor2" value="#9b66b4"></div></div></div></section>
+<section class="lite-card" id="liteSpacingCard"><h2>05 · セリフのフォント・間隔</h2><div class="lite-body">
+<div class="lite-field lite-serif-field"><label for="liteSerifFont">セリフのフォント</label><select id="liteSerifFont" aria-label="会話の文字フォント"><option value="__template__">テンプレートのフォントを使用</option></select><p class="lite-muted" id="liteSerifFontHelp">テンプレートJSONのフォントを読み込みます。</p></div>
+<div class="lite-line" style="justify-content:flex-end;margin:0 0 12px"><button class="lite-btn" type="button" id="liteResetSerifFont" style="font-size:11px;padding:7px 10px;min-height:31px">↺ フォントを初期値に戻す</button></div>
+<div class="lite-divider" style="margin-bottom:12px"></div>
+<p class="lite-help">会話の余白を調整できます。<strong>行間</strong>は同じセリフ内で折り返した文字の間隔、<strong>セリフ間隔</strong>は別々のセリフ同士の距離です。</p>
+<div class="lite-spacing-setting"><div class="lite-line"><label for="liteLineGap">行間（同じセリフ内）</label><output id="liteLineGapOutput" for="liteLineGap">—</output></div><input id="liteLineGap" type="range" min="0" max="100" step="1" value="14" aria-label="同じセリフ内の行間"><div class="lite-range-caps"><span>狭い</span><span>広い</span></div></div>
+<div class="lite-spacing-setting"><div class="lite-line"><label for="liteDialogueGap">セリフ間隔（別のセリフ）</label><output id="liteDialogueGapOutput" for="liteDialogueGap">—</output></div><input id="liteDialogueGap" type="range" min="0" max="200" step="1" value="21" aria-label="セリフ同士の間隔"><div class="lite-range-caps"><span>狭い</span><span>広い</span></div></div>
+<div class="lite-line" style="margin-top:12px"><span class="lite-muted" id="liteGapDefaults">テンプレートの初期値を使用</span><button class="lite-btn" type="button" id="liteResetGaps" style="font-size:11px;padding:7px 10px;min-height:31px">↺ 初期値に戻す</button></div>
+</div></section>
+<section class="lite-card"><details class="lite-details" id="liteStickerDetails"><summary>06 · Custom round photo overlay</summary><div class="lite-body"><p class="lite-help">円形の写真を追加。白い内枠と外側の色、サイズ・位置を変更できます。</p><label class="lite-file">＋ 丸い写真を追加<input id="liteStickerInput" type="file" accept="image/png,image/jpeg,image/webp"></label><div id="liteStickerControls"></div></div></details></section>
+<section class="lite-card"><details class="lite-details" id="liteProjectDetails"><summary>07 · Report projects & export</summary><div class="lite-body"><p class="lite-help">レポートJSONには会話・レポート情報・写真の変更のみを保存します。テンプレート本体と埋め込みフォントは含めません。再開時はテンプレートを先に読み込んでください。</p><div class="lite-field"><label>出力ファイル名 · 日付から自動生成</label><input id="liteProjectName" type="text" value="" readonly aria-label="自動生成されるファイル名"></div><div class="lite-line"><button class="lite-btn" id="liteSaveProject2">JSON 保存</button><label class="lite-btn" style="cursor:pointer">JSON を開く<input id="liteProjectImport" type="file" accept=".json,application/json" style="display:none"></label></div><div class="lite-divider"></div><div class="lite-line"><button class="lite-btn" id="liteExportSvg">SVG</button><button class="lite-btn accent" id="liteExportPng2">PNG 出力</button><button class="lite-btn" id="liteNewReport">新規レポート</button></div></div></details></section>
+</aside><section class="left" id="editor"></section><section class="right"><div class="panel"><div class="preview-title"><strong>✦ 会話キャンバス <span style="color:#b19caf;font-weight:600;font-size:10px">— クリックしてセリフを追加</span></strong><div class="preview-ctrl"><button class="btn mini" id="zoomOut">−</button><input type="range" id="previewZoom" min="25" max="110" step="5" value="65"><span id="zoomValue" class="value">65%</span><button class="btn mini" id="zoomIn">＋</button><button class="btn mini" id="fitZoom">Fit</button><label class="checkline" style="margin:0"><input type="checkbox" id="dragMode"> Drag</label></div></div><div class="preview-scroller" id="previewScroll"><div id="previewPages"></div></div><div class="preview-foot"><span id="previewInfo">1 page · 920 px wide</span><span>✿ 余白をクリックして追加 · 吹き出しをクリックして編集</span></div></div></section>
+<aside class="lite-info-rail" id="liteReportInfoRail">
+<section class="lite-card hist-report-event-box"><details class="lite-details" id="histReportPickerDetail" open><summary>✿ イベント履歴から選択</summary><div class="lite-body"><p class="lite-help">カレンダーの日付を選ぶと、その日のイベント一覧が開きます。ミーグリ・リアミ・その他を選ぶと、レポート情報が自動入力されます。</p><div class="hist-report-cal-head"><button id="histReportPrev" type="button" title="前の月">‹</button><strong id="histReportMonthLabel"></strong><button id="histReportNext" type="button" title="次の月">›</button></div><div id="histReportCalendar" class="hist-calendar hist-mini-calendar"></div><div id="histLinkedEvent" class="hist-linked-info">イベント未選択 · 右のレポート情報は自由に編集できます。</div><button class="hist-mini-btn" id="histUnlinkEvent" type="button">選択を解除</button></div></details></section>
+
+ <section class="lite-card lite-report-card">
+ <h2><span>♡ レポート情報</span><span class="lite-rail-pill" id="liteInfoGroup">CONTENT</span></h2>
+ <div class="lite-body">
+  <p class="lite-rail-intro">日付・会場・タイトルと評価を設定します。変更はキャンバスと出力画像に反映されます。</p>
+  <div class="lite-info-caption">01 · レポート情報</div>
+  <div class="lite-two lite-info-top">
+   <div class="lite-field"><label for="liteInfoDate">日付</label><input id="liteInfoDate" type="date"></div>
+   <div class="lite-field"><label for="liteInfoVenue">会場</label><input id="liteInfoVenue" type="text" placeholder="オンライン"></div>
+  </div>
+  <div class="lite-field"><label for="liteInfoTitle">タイトル</label><input id="liteInfoTitle" type="text" value="タイトル" placeholder="タイトル"></div>
+  <div class="lite-metrics" id="liteReportMetrics"></div>
+  <p class="lite-metric-foot">採点：☆／★　対応：♡／♥<br>0～5、0.5刻み。空欄でも5個の枠は表示されます。</p>
+  <div class="lite-info-note" id="liteInfoVisibilityNote">テンプレートに設定された表示項目のみ画像に出力されます。</div>
+ </div>
+ </section>
+</aside>
+</div>
+<input id="templateImportInput" type="file" accept=".json,application/json" class="hidden"><input id="reportImportInput" type="file" accept=".json,application/json" class="hidden"><input id="personImportInput" type="file" accept=".json,application/json" class="hidden"><input id="peopleTemplateImportInput" type="file" accept=".json,application/json" class="hidden"><input id="fontUploadInput" type="file" accept=".ttf,.otf,.woff,.woff2,font/*" class="hidden"><div id="toast" class="floating-toast"></div>
+<script>window.__MEEGURI_PAGE="report";</script>
+<script src="./assets/studio-core.js"></script>
+<div id="liteImportModal" class="lite-modal hidden"><div class="lite-modal-card" style="position:relative"><button type="button" id="liteQuitTemplate" title="閉じる" aria-label="テンプレート選択を閉じる" style="position:absolute;top:14px;right:14px;border:1px solid #e6d7e8;background:white;border-radius:10px;color:#896997;font-weight:800;padding:7px 12px;cursor:pointer">✕ 閉じる</button><div style="font-size:35px;color:#d797c3">✿</div><h1>Meeguri Atelier ♡</h1><p>テンプレートを開くだけで、会話を入力するキャンバスが表示されます。<br>テンプレート内の画像とフォントはそのまま使用します。</p><label class="lite-file">⇧ テンプレート JSON を選択<input type="file" id="liteTemplateFile" accept=".json,application/json"></label><p id="liteImportError" style="color:#c5718f;min-height:17px"></p><p class="lite-muted">保存済みレポートJSONを開いて続きから編集することもできます。</p></div></div>
+<div id="liteDialogueEditor" class="lite-popover" role="dialog" aria-label="セリフを編集">
+ <div class="lite-bubble-who" id="liteEditorWho">セリフを入力</div>
+ <label class="lite-popup-label" id="liteDialogSpeakerLabel">話者を選択 · 期生別</label>
+ <input id="liteDialogSearch" type="search" autocomplete="off" placeholder="名前を検索（日本語 / Romaji）" aria-label="ポップアップ内で話者を検索">
+ <div id="liteDialogSpeaker" class="lite-member-gallery lite-popup-gallery" role="group" aria-labelledby="liteDialogSpeakerLabel"></div>
+ <label class="lite-popup-label" for="liteSentence">セリフ</label>
+ <textarea id="liteSentence" placeholder="ここにセリフを入力…"></textarea>
+ <div class="lite-actions"><button id="liteDeleteLine" class="danger" type="button">削除</button><button id="liteAddSeparator" type="button">＋ 区切り線</button><button id="liteAddAfter" type="button">＋ 次のセリフ</button><button id="liteCloseEditor" class="accent" type="button">完了</button></div>
+</div>
+
+<script src="./assets/lite-report.js"></script>
+<div id="histDayPopup" class="hist-day-popup" role="dialog" aria-label="この日のイベントを選択" hidden><div class="hist-popup-head"><strong id="histPopupTitle">イベント</strong><button id="histPopupClose" type="button" aria-label="閉じる">×</button></div><div id="histPopupEntries"></div></div>
+
+<script src="./assets/chronicle-app.js"></script>
+
+<script src="./data/catalog.js"></script>
+<script src="./assets/site-runtime.js"></script>
+</body></html>

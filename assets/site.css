@@ -1,0 +1,23 @@
+/* GitHub Pages shell. Original report and event visual design stays untouched. */
+:root{--site-violet:#875cb0;--site-pink:#d98dbb}
+.site-global-nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;padding:9px 12px;background:#fffdfef2;border-bottom:1px solid #eadfee;backdrop-filter:blur(12px);box-shadow:0 3px 15px #7353890b}
+.site-global-nav a{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:39px;padding:8px 13px;border-radius:12px;color:#886f95;text-decoration:none;font-size:12px;font-weight:850;border:1px solid transparent;transition:background .15s}
+.site-global-nav a:hover{background:#f8edf9}.site-global-nav a[aria-current=page]{color:#784f9f;background:#f1e5fa;border-color:#e4cdf0}
+.site-library{margin:12px auto 0;max-width:1810px;padding:11px 17px;border-radius:15px;border:1px solid #eee0f1;background:#fffaff;box-shadow:0 7px 25px #a476b314;color:#7a608a}
+.site-library-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.site-library-heading strong{font-size:12px}.site-small,.site-dim{font-size:10px;font-weight:500;color:#a392ad}.site-dim{margin-top:4px}.site-template-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.site-template-actions:empty{display:none}
+.site-template-button,.site-small-button{border:1px solid #e6d2eb;border-radius:9px;background:#fdf8ff;color:#83639c;font-size:11px;font-weight:800;padding:8px 11px;cursor:pointer}.site-template-button:hover,.site-small-button:hover{background:#f3e4fb}.site-template-button:disabled,.site-small-button:disabled{opacity:.55;cursor:wait}
+body.site-diary .site-ranking-heading,body.site-report .site-ranking-heading{display:none}
+body.site-ranking .hist-heading,body.site-ranking .hist-metrics-row,body.site-ranking .hist-editor-col,body.site-ranking .hist-calendar-panel,body.site-ranking .hist-list-panel{display:none!important}
+body.site-ranking .hist-layout{display:block!important;max-width:1550px;margin:auto}
+body.site-ranking .hist-main-col{width:100%;min-width:0}
+body.site-ranking .site-ranking-heading{max-width:1550px;margin:12px auto 18px;padding:0 4px}
+.site-ranking-heading small{font-weight:850;letter-spacing:.2em;color:#cd90be}.site-ranking-heading h1{font:400 clamp(27px,3vw,41px)/1.25 Georgia,"Yu Mincho",serif;color:#765283;margin:6px 0}.site-ranking-heading p{font-size:12px;color:#a48fad}
+body.site-diary .lite-top-actions,body.site-ranking .lite-top-actions{display:none!important}
+body.site-report .site-library{background:#fbf6ff}
+body.site-report .site-library-heading strong{color:#78548b}
+/* Original tab switchers are retained for JS compatibility, but public navigation has three real URLs. */
+body[data-site-page] .hist-tabs{display:none!important}
+.site-sitehint{max-width:1550px;margin:16px auto;padding:12px 16px;background:#fff7fe;border:1px solid #f0e5f0;border-radius:12px;color:#916f99;font-size:12px}
+body.site-report .lite-head{top:54px}
+@media(max-width:900px){.site-global-nav{gap:2px;padding:7px 5px}.site-global-nav a{padding:7px 8px;font-size:11px}.site-library{margin:9px 10px 0;padding:10px 12px}.site-library-heading{gap:5px}.site-small{display:none}}
+@media(max-width:530px){.site-global-nav a{flex:1 1 43%;font-size:11px;min-height:34px}.site-global-nav{position:relative}.site-library{margin:9px 7px 0}.site-library-heading strong{font-size:11px}.site-template-button{font-size:10px;padding:8px}.site-ranking-heading h1{font-size:26px}}

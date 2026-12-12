@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f7f4fa"><title>坂道 FRONTLINES — Bézier Pen Studio</title>
+<style>
+:root{--ink:#2f2937;--muted:#807687;--surface:rgba(255,255,255,.94);--outline:#e9e1ec;--shadow:0 18px 56px rgba(57,40,69,.13);--purple:#8b69c9;--off:#db7156;--def:#4a9ebc}
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden}body{font-family:Inter,"Noto Sans JP","Hiragino Kaku Gothic ProN",system-ui,sans-serif;color:var(--ink);background:#f9f6fb}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8f6dca;outline-offset:2px}button:disabled{opacity:.4;cursor:default}
+#map{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}#map.draw-cursor{cursor:crosshair}#map.drag-cursor{cursor:grabbing}
+.topbar{position:absolute;left:20px;top:17px;right:20px;display:flex;align-items:center;gap:12px;pointer-events:none}.topbar>*{pointer-events:auto}.brand{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--outline);padding:10px 14px 10px 10px;border-radius:18px;box-shadow:var(--shadow);white-space:nowrap}.brandmark{height:37px;width:37px;display:grid;place-items:center;border-radius:12px;color:white;background:linear-gradient(145deg,#b399df,#ed9eaf 55%,#6bb6c7);font-weight:900;font-size:20px}.brand strong{display:block;font-size:15px;letter-spacing:.02em;line-height:1.1}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.11em;text-transform:uppercase;margin-top:4px;font-weight:700}
+.actionbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:var(--surface);border-radius:17px;box-shadow:var(--shadow);border:1px solid var(--outline);padding:7px;margin-left:auto}.aBtn{border:0;background:transparent;color:#504759;border-radius:11px;padding:9px 11px;font-size:12px;font-weight:800;white-space:nowrap}.aBtn:hover{background:#f1eaf4}.aBtn.primary{background:#2f2838;color:white}.aBtn.primary:hover{background:#554467}.aBtn.active{background:#eee8f9;color:#7456ac}.sep{height:22px;width:1px;background:var(--outline);margin:0 3px}.langSwitch{border-radius:11px;display:flex;background:#f4eff7;padding:2px}.langSwitch button{border:0;background:none;font-weight:800;color:#867a91;padding:6px 9px;border-radius:9px;font-size:11px}.langSwitch button.active{background:#fff;color:#473655;box-shadow:0 2px 6px #49365d18}
+.panel{position:absolute;background:var(--surface);box-shadow:var(--shadow);border:1px solid var(--outline);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:21px;pointer-events:auto}.left{top:107px;left:20px;width:292px;max-height:calc(100vh - 150px);overflow-y:auto;scrollbar-width:thin;padding:18px}.eyebrow{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:900;color:#9e8eaa}.panelTitle{margin:6px 0 5px;font-size:19px;font-weight:900;letter-spacing:-.03em}.smallCopy{font-size:12px;color:var(--muted);line-height:1.58;margin:0}.divider{height:1px;background:var(--outline);margin:16px 0}.label{display:block;margin-bottom:8px;font-size:12px;font-weight:850}.modeGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:11px}.modeBtn{border:1px solid #eae4eb;background:white;color:#72677b;border-radius:12px;padding:12px 6px;text-align:center;font-size:12px;font-weight:850}.modeBtn.active{border-color:#d0bdea;box-shadow:0 0 0 1px #d0bdea inset;background:#f2ecfc;color:#6f4eaf}.modeBtn[data-mode=offense].active{border-color:#e8ad9d;box-shadow:0 0 0 1px #e8ad9d inset;background:#fcf0ed;color:#b8563a}.modeBtn[data-mode=defense].active{border-color:#a2d6e3;box-shadow:0 0 0 1px #a2d6e3 inset;background:#eaf6f9;color:#3186a0}.sourceList{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.sourceChip{display:flex;align-items:center;gap:5px;border-radius:100px;padding:6px 9px;background:#fff;border:1px solid var(--outline);font-size:11px;font-weight:800;max-width:100%}.sourceChip.active{background:#f4effb;border-color:#a18bc4;box-shadow:inset 0 0 0 1px #a18bc4}.swatch{height:10px;width:10px;min-width:10px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.06)}.controlRow{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:11px;font-weight:750;margin:14px 0 6px}.range{width:100%;accent-color:#8463ba;height:17px}.value{font-size:12px;color:#736281;font-weight:900;font-variant-numeric:tabular-nums}.inputSelect{border:1px solid var(--outline);background:#fff;padding:9px 10px;border-radius:11px;width:100%;font-size:12px;outline-color:#9671c7}.check{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:750;color:#5d5364;margin:11px 0}.check input{accent-color:#8c6cc2;width:15px;height:15px}.tip{border-radius:14px;background:#f7f2fa;color:#7b7180;padding:11px 12px;font-size:11px;line-height:1.65}
+.inspector{right:20px;bottom:84px;width:282px;padding:17px;max-height:55vh;overflow:auto}.inspector .panelTitle{font-size:15px}.inspector .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.buttonRow{display:flex;gap:8px;margin-top:15px}.smallBtn{font-size:11px;font-weight:850;border:1px solid var(--outline);background:#fff;border-radius:10px;padding:10px 12px;flex:1}.smallBtn.danger{border-color:#ebd1d1;color:#bb5555}.noteInput{width:100%;resize:vertical;border:1px solid var(--outline);border-radius:10px;padding:9px;font-size:12px;margin-top:6px}.status{position:absolute;bottom:20px;left:20px;right:20px;display:flex;align-items:end;gap:10px;pointer-events:none}.statusItem{background:rgba(255,255,255,.92);border:1px solid var(--outline);border-radius:13px;padding:9px 12px;box-shadow:0 7px 24px #44345012;color:#746a7b;font-size:11px;font-weight:750;pointer-events:auto}.statusItem b{color:#43384e}.spacer{flex:1}.zoomBox{pointer-events:auto;display:flex;align-items:center;gap:3px;padding:4px;background:var(--surface);border:1px solid var(--outline);border-radius:14px;box-shadow:var(--shadow)}.zoomBox button{border:0;border-radius:9px;background:transparent;padding:8px 10px;font-size:14px;font-weight:900}.zoomBox button:hover{background:#efe8f7}.zoomBox span{width:46px;text-align:center;font-size:11px;font-weight:800;color:#6f6377}
+#toast{position:absolute;top:94px;left:50%;transform:translateX(-50%) translateY(-10px);padding:10px 17px;background:#302839;color:#fff;box-shadow:var(--shadow);border-radius:999px;font-size:12px;font-weight:750;opacity:0;transition:opacity .22s,transform .22s;pointer-events:none;max-width:80vw;text-align:center}#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.collapseBtn{display:none}
+.penControls{margin-top:11px;border:1px dashed #cdb7df;background:#fbf8ff;padding:12px;border-radius:14px}.penText{font-size:11px;line-height:1.55;color:#765c83;margin:6px 0}.penFinish{background:#634785;color:white;border-color:#634785}.penControls .buttonRow{margin-top:8px}
+@media(max-width:1040px){.brand small{display:none}.brand{padding:7px 10px}.topbar{right:12px;left:12px;top:10px}.actionbar{padding:5px;gap:2px}.aBtn{padding:8px;font-size:11px}.left{top:90px;left:12px;width:260px}.inspector{right:12px;bottom:75px}.status{left:12px;right:12px;bottom:12px}}
+@media(max-width:680px){.brand{display:none}.topbar{left:8px;right:8px}.actionbar{width:100%;justify-content:space-between}.actionbar .sep{display:none}.aBtn{font-size:10px;padding:8px 5px}.left{left:8px;top:70px;max-height:55vh;width:min(260px,80vw)}.left.hidden{display:none}.inspector{right:8px;bottom:74px;width:min(260px,74vw);max-height:36vh}.statusItem{display:none}.status{left:8px;right:8px}.collapseBtn{display:inline-block}.left .divider{margin:10px 0}}
+</style>
+</head>
+<body>
+<canvas id="map" aria-label="Interactive editable Sakamichi front-line canvas"></canvas>
+<header class="topbar">
+ <div class="brand"><div class="brandmark">⚑</div><div><strong>SAKAMICHI FRONTLINES</strong><small>勢力範囲 / BÉZIER PEN CANVAS</small></div></div>
+ <nav class="actionbar">
+  <button class="aBtn collapseBtn" id="panelToggle">☰</button>
+  <button class="aBtn" id="importBtn" data-i18n="import">Import CSV / JSON</button>
+  <button class="aBtn" id="saveBtn" data-i18n="save">Save project</button>
+  <button class="aBtn" id="pngBtn" data-i18n="png">Export PNG</button>
+  <button class="aBtn" id="undoBtn" title="Undo">↶</button><button class="aBtn" id="redoBtn" title="Redo">↷</button>
+  <div class="sep"></div>
+  <div class="langSwitch"><button id="ja" class="active">日本語</button><button id="en">EN</button></div>
+ </nav>
+</header>
+<input type="file" id="importFile" hidden accept=".csv,.json,text/csv,application/json">
+<aside class="panel left" id="controls">
+ <div class="eyebrow">01 / EDITING TOOLS</div>
+ <h2 class="panelTitle" data-i18n="tools">前線を描く</h2>
+ <p class="smallCopy" data-i18n="intro">参加者の円からアイドルに向かって自由に線を描き、近づくと自動で吸着します。</p>
+ <div class="modeGrid">
+   <button class="modeBtn active" data-mode="move" data-i18n="move">✥ 移動・選択</button>
+   <button class="modeBtn" data-mode="pan" data-i18n="pan">✋ 地図を移動</button>
+   <button class="modeBtn" data-mode="offense" data-i18n="offense">➤ 攻勢曲線</button>
+   <button class="modeBtn" data-mode="defense" data-i18n="defense">⬡ 防衛曲線</button>
+ </div>
+ <div class="penControls" id="penControls" hidden>
+   <div class="eyebrow">PEN / BÉZIER PATH</div>
+   <div id="penStatus" class="penText"></div>
+   <div class="buttonRow"><button id="finishPen" class="smallBtn penFinish" data-i18n="finishPen" disabled>✓ 確定 (Enter)</button><button id="cancelPen" class="smallBtn" data-i18n="cancelPen">× 取消 (Esc)</button></div>
+ </div>
+ <div class="divider"></div>
+ <div class="label" data-i18n="faction">グルチャ参加者 / 色</div>
+ <div id="sourceList" class="sourceList"></div>
+ <div class="controlRow"><label for="defaultWeight" data-i18n="weight">新規曲線の基本戦力</label><span class="value" id="defaultWeightValue">5.0</span></div>
+ <input id="defaultWeight" class="range" type="range" min="0.5" max="12" step="0.5" value="5">
+ <div class="controlRow"><label for="defaultTaper" data-i18n="taper">先端の太さ / 始点比率</label><span class="value" id="defaultTaperValue">× 0.24</span></div>
+ <input id="defaultTaper" class="range" type="range" min="0.08" max="1" step="0.02" value="0.24">
+ <div class="divider"></div>
+ <div class="eyebrow">02 / BASE TERRITORY</div>
+ <label class="check"><input type="checkbox" id="territories" checked><span data-i18n="territories">なめらかな勢力範囲を表示</span></label>
+ <label class="check"><input type="checkbox" id="biasLinks"><span data-i18n="bias">元の推し割合リンク</span></label>
+ <label class="check"><input type="checkbox" id="labels" checked><span data-i18n="labels">アイドル名を表示</span></label>
+ <div class="controlRow"><label data-i18n="opacity">勢力範囲の濃さ</label><span class="value" id="opacityValue">70%</span></div>
+ <input id="opacity" class="range" type="range" min="0" max="100" step="5" value="70">
+ <div class="controlRow"><label data-i18n="spread">影響範囲の広がり</label><span class="value" id="spreadValue">240</span></div>
+ <input id="spread" class="range" type="range" min="100" max="500" step="20" value="240">
+ <label class="label" data-i18n="colors">アイドルの色</label>
+ <select id="idolColors" class="inputSelect"><option value="owner" data-i18n="owner">最大支援者の色</option><option value="group" data-i18n="group">坂道グループの色</option></select>
+ <div class="divider"></div>
+ <div class="tip" data-i18n="help">✥ で円をドラッグ。攻勢・防衛モードで参加者からアイドルまでなぞって描画。線を選ぶと線幅と形を調整できます。ホイールでズーム、Space+ドラッグで地図移動。</div>
+</aside>
+<aside class="panel inspector" id="inspector" hidden>
+ <div class="eyebrow">03 / ROUTE INSPECTOR</div>
+ <h3 class="panelTitle" id="selectedTitle">Route</h3>
+ <p class="smallCopy" id="selectedInfo"></p>
+ <div class="controlRow"><label for="routeWeight" data-i18n="routeWeight">全体の線幅・戦力</label><span class="value" id="routeWeightVal">5</span></div>
+ <input id="routeWeight" type="range" class="range" min="0.5" max="12" step="0.5">
+ <div class="controlRow"><label for="routeTaper" data-i18n="routeTaper">終点の太さ倍率</label><span class="value" id="routeTaperVal">0.24</span></div>
+ <input id="routeTaper" type="range" class="range" min="0.08" max="1" step="0.02">
+ <label class="check"><input id="routeVisible" type="checkbox" checked><span data-i18n="routeVisible">この線を表示</span></label>
+ <div class="buttonRow"><button class="smallBtn" id="smoothRoute" data-i18n="smoothRoute">ハンドルを整える</button><button class="smallBtn danger" id="deleteRoute" data-i18n="delete">線を削除</button></div>
+</aside>
+<div class="status">
+ <div class="statusItem"><b id="peopleCount">7</b> <span data-i18n="people">参加者</span></div>
+ <div class="statusItem"><b id="idolCount">42</b> <span data-i18n="idols">アイドル</span></div>
+ <div class="statusItem"><b id="routeCount">0</b> <span data-i18n="routes">手描き前線</span></div>
+ <div class="statusItem"><b id="hintStatus">READY</b></div>
+ <div class="spacer"></div>
+ <div class="zoomBox"><button id="zoomOut">−</button><span id="zoomValue">100%</span><button id="zoomIn">＋</button><button id="fitBtn" data-i18n="fit">全体</button></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+const CSV_EXAMPLE="Group (Japanese),Name (Japanese),xcw,咸鱼,阿酱,有路口,zed,何何酱,kog\n日向坂46,高井俐香,3.061224,11.111111,50.000000,1.483680,2.500000,6.224066,7.352941\n日向坂46,大田美月,0.000000,11.111111,50.000000,0.000000,0.000000,0.000000,0.000000\n日向坂46,松尾桜,0.680272,44.444444,0.000000,0.000000,0.000000,0.000000,0.000000\n櫻坂46,山下瞳月,34.013605,11.111111,0.000000,0.000000,0.000000,0.000000,0.000000\n乃木坂46,五百城茉央,2.040816,0.000000,0.000000,22.848665,3.000000,8.298755,2.941176\n乃木坂46,矢田萌華,0.680272,0.000000,0.000000,0.000000,12.500000,24.896266,0.000000\n櫻坂46,向井純葉,3.741497,11.111111,0.000000,0.000000,18.750000,2.074689,0.000000\n乃木坂46,菅原咲月,32.312925,0.000000,0.000000,0.000000,1.250000,2.074689,0.000000\n乃木坂46,岡本姫奈,0.680272,0.000000,0.000000,0.593472,6.250000,10.373444,16.764706\n乃木坂46,鈴木佑捺,0.000000,0.000000,0.000000,0.000000,0.000000,24.896266,0.000000\n乃木坂46,井上和,0.000000,0.000000,0.000000,0.000000,0.000000,9.128631,13.235294\n日向坂46,山下葉留花,0.000000,0.000000,0.000000,0.000000,20.000000,0.000000,0.000000\n櫻坂46,山﨑天,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,14.705882\n櫻坂46,勝又春,0.340136,11.111111,0.000000,0.000000,2.750000,0.000000,0.000000\n日向坂46,髙橋未来虹,0.000000,0.000000,0.000000,13.649852,0.000000,0.000000,0.000000\n乃木坂46,林瑠奈,0.000000,0.000000,0.000000,13.353116,0.000000,0.000000,0.000000\n櫻坂46,大園玲,0.000000,0.000000,0.000000,13.353116,0.000000,0.000000,0.000000\n櫻坂46,森田ひかる,1.360544,0.000000,0.000000,0.000000,0.000000,0.000000,11.764706\n日向坂46,正源司陽子,5.442177,0.000000,0.000000,2.967359,2.500000,2.074689,0.000000\n日向坂46,藤嶌果歩,0.000000,0.000000,0.000000,0.000000,10.000000,2.074689,0.000000\n乃木坂46,池田瑛紗,0.000000,0.000000,0.000000,0.000000,5.000000,0.000000,6.470588\n櫻坂46,守屋麗奈,7.482993,0.000000,0.000000,0.000000,1.000000,2.074689,0.000000\n櫻坂46,的野美青,0.680272,0.000000,0.000000,9.792285,0.000000,0.000000,0.000000\n乃木坂46,中西アルノ,0.000000,0.000000,0.000000,10.385757,0.000000,0.000000,0.000000\n櫻坂46,谷口愛季,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,10.294118\n日向坂46,金村美玖,2.040816,0.000000,0.000000,0.890208,2.000000,1.659751,0.882353\n櫻坂46,中嶋優月,0.680272,0.000000,0.000000,0.000000,6.250000,0.000000,0.000000\n乃木坂46,森平麗心,0.340136,0.000000,0.000000,1.483680,0.000000,0.000000,4.705882\n櫻坂46,浅井恋乃未,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,6.470588\n櫻坂46,山川宇衣,0.000000,0.000000,0.000000,0.000000,5.000000,0.000000,0.000000\n乃木坂46,川﨑桜,0.340136,0.000000,0.000000,0.000000,0.000000,0.000000,4.411765\n乃木坂46,海邉朱莉,0.000000,0.000000,0.000000,3.264095,0.000000,0.000000,0.000000\n日向坂46,渡辺莉奈,0.000000,0.000000,0.000000,2.967359,0.000000,0.000000,0.000000\n日向坂46,大野愛実,0.340136,0.000000,0.000000,0.000000,0.000000,2.074689,0.000000\n櫻坂46,藤吉夏鈴,1.020408,0.000000,0.000000,1.186944,0.000000,0.000000,0.000000\n日向坂46,鶴崎仁香,0.000000,0.000000,0.000000,0.000000,0.000000,2.074689,0.000000\n日向坂46,石塚瑶季,0.000000,0.000000,0.000000,1.780415,0.000000,0.000000,0.000000\n日向坂46,清水理央,0.000000,0.000000,0.000000,0.000000,1.250000,0.000000,0.000000\n日向坂46,小坂菜緒,1.020408,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n乃木坂46,金川紗耶,0.680272,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n櫻坂46,松本和子,0.680272,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n櫻坂46,田村保乃,0.340136,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n日向坂46,下田衣珠季,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n日向坂46,宮地すみれ,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n日向坂46,佐藤優羽,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n日向坂46,坂井新奈,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n日向坂46,小西夏菜実,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n日向坂46,上村ひなの,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n日向坂46,蔵盛妃那乃,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n日向坂46,竹内希来里,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n日向坂46,平岡海月,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n日向坂46,平尾帆夏,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n日向坂46,片山紗希,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n乃木坂46,愛宕心響,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n乃木坂46,一ノ瀬美空,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n乃木坂46,遠藤さくら,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n乃木坂46,奥田いろは,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n乃木坂46,賀喜遥香,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n乃木坂46,岩本蓮加,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n乃木坂46,弓木奈於,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n乃木坂46,黒見明香,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n乃木坂46,柴田柚菜,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n乃木坂46,小川彩,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n乃木坂46,小津玲奈,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n乃木坂46,瀬戸口心月,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n乃木坂46,川端晃菜,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n乃木坂46,増田三莉音,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n乃木坂46,大越ひなの,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n乃木坂46,長嶋凛桜,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n乃木坂46,田村真佑,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n乃木坂46,筒井あやめ,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n乃木坂46,冨里奈央,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n櫻坂46,稲熊ひな,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n櫻坂46,遠藤光莉,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n櫻坂46,遠藤理子,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n櫻坂46,幸阪茉里乃,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n櫻坂46,佐藤愛桜,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n櫻坂46,山田桃実,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n櫻坂46,小田倉麗奈,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n櫻坂46,小島凪紗,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n櫻坂46,石森璃花,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n櫻坂46,村井優,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n櫻坂46,村山美羽,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n櫻坂46,大沼晶保,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n櫻坂46,中川智尋,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000\n櫻坂46,目黒陽色,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000";
+const TXT={
+ ja:{import:'CSV / JSONを読み込む',save:'プロジェクト保存',png:'PNG出力',tools:'前線を描く',intro:'参加者の円からアイドルに向かって自由に線を描き、近づくと自動で吸着します。',move:'✥ 移動・選択',pan:'✋ 地図を移動',offense:'➤ 攻勢曲線',defense:'⬡ 防衛曲線',faction:'グルチャ参加者 / 色',weight:'新規曲線の基本戦力',taper:'先端の太さ / 始点比率',territories:'なめらかな勢力範囲を表示',bias:'元の推し割合リンク',labels:'アイドル名を表示',opacity:'勢力範囲の濃さ',spread:'影響範囲の広がり',colors:'アイドルの色',owner:'最大支援者の色',group:'坂道グループの色',help:'✥ で円をドラッグ。攻勢・防衛モードで参加者の円からアイドルまでなぞって描画。線を選ぶと線幅を調整できます。ホイールでズーム、Space+ドラッグで地図移動。',routeWeight:'全体の線幅・戦力',routeTaper:'終点の太さ倍率',routeVisible:'この線を表示',reverse:'太さを反転',delete:'線を削除',people:'参加者',idols:'アイドル',routes:'手描き前線',fit:'全体',loaded:'基盤勢力図を読み込みました',saved:'プロジェクトを書き出しました',error:'ファイルを読み込めませんでした',snap:'アイドルに吸着',noSnap:'未接続の前線を作成',lineSaved:'曲線を追加しました',moveHint:'円や線をクリック・ドラッグ',drawHint:'参加者の円からドラッグして曲線を描く',panHint:'ドラッグで地図移動',empty:'まず参加者を選択してください',selected:'選択中',newTerrain:'元CSVに戻す'},
+ en:{import:'Import CSV / JSON',save:'Save project',png:'Export PNG',tools:'Draw the front lines',intro:'Draw freehand from a groupchat circle toward an idol. The route snaps automatically when close to an idol dot.',move:'✥ Move / select',pan:'✋ Pan canvas',offense:'➤ Offensive curve',defense:'⬡ Defensive curve',faction:'Groupchat factions / colors',weight:'New route overall weight',taper:'Width change (start → end)',territories:'Show smooth base territory',bias:'Show original preference links',labels:'Show idol names',opacity:'Territory opacity',spread:'Influence field spread',colors:'Idol colors',owner:'Strongest supporter',group:'Sakamichi group',help:'Drag circles with Move. In Offensive/Defensive mode, draw from a participant circle toward an idol. Select a route to adjust its stroke. Wheel zooms; Space + drag pans.',routeWeight:'Overall width / force',routeTaper:'End width multiplier',routeVisible:'Show this line',reverse:'Reverse taper',delete:'Delete route',people:'participants',idols:'idols',routes:'hand-drawn fronts',fit:'Fit',loaded:'Base territory imported',saved:'Project exported',error:'Could not import the file',snap:'Snapped to idol',noSnap:'Unattached route created',lineSaved:'Curve added',moveHint:'Click and drag a node or select route',drawHint:'Draw from a faction circle',panHint:'Drag to pan map',empty:'Select a participant first',selected:'Selected',newTerrain:'Restore CSV sample'}
+};
+Object.assign(TXT.ja,{
+ intro:'攻勢・防衛ともにキャンバスの好きな場所から開始。クリックでアンカー追加、ドラッグでベジェハンドルを調整します。攻勢は参加者の円から開始すると、その円に始点が固定されます。',
+ offense:'➤ 攻勢ペン',defense:'⬡ 防衛ペン',move:'✥ 移動・曲線編集',taper:'先端の太さ（始点に対する比率）',routeTaper:'先端の太さ / 始点比率',
+ help:'攻勢・防衛ともに任意の位置からベジェ曲線を描けます。勢力色は選択中の参加者で決まります。攻勢だけは参加者の円をクリックして始めると始点を円に固定できます。アイドルに吸着して終了、またはEnterで自由終点。移動モードでは自由始点・アンカー・ハンドルをドラッグできます。Esc=中止。',
+ drawHint:'攻勢：自由な始点・クリックでアンカー追加・アイドルに吸着可能',defenseDrawHint:'防衛：好きな位置から始点を配置・ベジェで描画',finishPen:'✓ 曲線を確定 (Enter)',cancelPen:'× 中止 (Esc)',penIdle:'攻勢：任意の位置をクリックして開始（参加者の円なら始点を固定）',defensePenIdle:'防衛：好きな位置をクリックして開始（選択した参加者の色を使用）',penActive:'点 {n} 個 · アイドルで終了 / Enterで確定',penTooShort:'2つ以上のアンカーを配置してください',smoothRoute:'ハンドルを整える',routes:'ベジェ前線',drawn:'ベジェ曲線を追加しました',
+ });
+Object.assign(TXT.en,{
+ intro:'Both offense and defense can start anywhere on the map. Click to add Bézier anchors, drag handles to shape the curve, and click an idol dot to snap and finish. Offense can still attach its start to a participant dot.',
+ offense:'➤ Offensive pen',defense:'⬡ Defensive pen',move:'✥ Move / edit curve',taper:'Tip width (fraction of origin)',routeTaper:'Tip width / origin ratio',
+ help:'Offense and defense start anywhere. The selected faction supplies color; starting offense on a participant circle optionally attaches the origin to that circle. Click to place anchors and drag to shape handles. Click an idol to snap the tip or press Enter to finish freely. In Move mode, drag free starts, anchors and handles. Alt+drag breaks handle symmetry; Alt+click skips idol snapping. Esc cancels.',
+ drawHint:'Offense: start anywhere · edit Bézier anchors · optional idol snap',defenseDrawHint:'Defense: start anywhere · shape Bézier curve with anchors',finishPen:'✓ Finish route (Enter)',cancelPen:'× Cancel (Esc)',penIdle:'Offense: click anywhere to start (participant dot attaches origin)',defensePenIdle:'Defense: click anywhere to start (faction sets color only)',penActive:'{n} anchors · click idol or press Enter to finish',penTooShort:'Place at least two anchors',smoothRoute:'Smooth handles',routes:'Bézier fronts',drawn:'Bézier curve added',
+ });
+const PERSON_PALETTE=['#df7956','#308fa1','#9882c5','#7aaa59','#cb6491','#c59943','#607ad0','#47a585','#d76d78','#8f73a2','#9b8c48','#c87f49','#638eaf','#ca79b7','#65a776','#ab6c59'];
+const GROUP_COLORS={'乃木坂46':'#9270c8','櫻坂46':'#e68dad','日向坂46':'#66b4c9'};
+const WORLD={w:2200,h:1500};const can=document.getElementById('map'),ctx=can.getContext('2d',{alpha:false});
+const ui=(id)=>document.getElementById(id);
+const model={lang:'ja',tool:'move',participants:[],idols:[],routes:[],selectedFaction:null,selectedRoute:null,selectedNode:null,showTerritories:true,showBiasLinks:false,showLabels:true,opacity:70,spread:240,idolColors:'owner',weight:5,taper:0.24,penDraft:null,baseText:'',view:{x:0,y:0,z:1},drag:null,preview:null,hover:null,space:false,dirty:false};
+let cssW=1,cssH=1,drawQueued=false,terrainCanvas=null,terrainDirty=true,terrainJob=null,undoStack=[],redoStack=[],uid=1,toastTimer=null;
+function t(k){return (TXT[model.lang]||TXT.ja)[k]||k}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function clamp(x,lo,hi){return Math.max(lo,Math.min(hi,x))}
+function uidNext(){return 'r'+(uid++).toString(36)}
+function normalize(s){return String(s||'').normalize('NFKC').replace(/\s+/g,'').toLowerCase()}
+function colorAt(i){if(i<PERSON_PALETTE.length)return PERSON_PALETTE[i];return `hsl(${(i*137.508)%360} 55% 54%)`}
+function hexRGB(h){if(h?.[0]==='#'){let a=h.slice(1);if(a.length===3)a=a.split('').map(c=>c+c).join('');return [parseInt(a.slice(0,2),16),parseInt(a.slice(2,4),16),parseInt(a.slice(4,6),16)];}const c=document.createElement('canvas').getContext('2d');c.fillStyle=h;const v=c.fillStyle;if(v[0]==='#')return hexRGB(v);const rgb=v.match(/^rgba?\(([^)]+)\)/);if(rgb)return rgb[1].split(',').slice(0,3).map(x=>Math.round(Number(x.trim())));const hm=v.match(/^hsla?\(([-\d.]+)[, ]+([-\d.]+)%[, ]+([-\d.]+)%/);if(hm){const hue=(+hm[1]/360)%1,sat=+hm[2]/100,light=+hm[3]/100;const fun=n=>{const k=(n+hue*12)%12,a=sat*Math.min(light,1-light);return Math.round(255*(light-a*Math.max(-1,Math.min(k-3,9-k,1))))};return[fun(0),fun(8),fun(4)]}return[140,130,150]}
+function cssRGBA(hex,alpha){const [r,g,b]=hexRGB(hex);return `rgba(${r},${g},${b},${alpha})`}
+function groupKey(s){s=normalize(s);if(s.includes('乃木')||s.includes('nogi'))return '乃木坂46';if(s.includes('櫻')||s.includes('桜坂')||s.includes('sakura'))return '櫻坂46';if(s.includes('日向')||s.includes('hina'))return '日向坂46';return s}
+function parseCSV(text){text=text.replace(/^\uFEFF/,'');let rows=[],row=[],value='',quoted=false;for(let i=0;i<text.length;i++){let c=text[i],n=text[i+1];if(c==='"'){if(quoted&&n==='"'){value+='"';i++;}else quoted=!quoted;}else if(c===','&&!quoted){row.push(value);value='';}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&n==='\n')i++;row.push(value);value='';if(row.some(v=>v.trim()))rows.push(row);row=[];}else value+=c;}row.push(value);if(row.some(v=>v.trim()))rows.push(row);return rows}
+function makeFromCSV(text){const rows=parseCSV(text);if(rows.length<2||rows[0].length<3)throw Error('Expected 3+ columns');const people=rows[0].slice(2).map(v=>v.trim());if(!people.every(Boolean)||new Set(people).size!==people.length)throw Error('Invalid nickname header');const records=rows.slice(1).map(r=>({group:groupKey(r[0]),name:String(r[1]||'').trim(),values:people.map((_,i)=>{const n=Number(r[i+2]);return Number.isFinite(n)?Math.max(0,n):0;})})).filter(r=>r.name);const totals=people.map((_,i)=>records.reduce((s,r)=>s+r.values[i],0));const center={x:WORLD.w/2,y:WORLD.h/2},rx=960,ry=620;
+ const participants=people.map((name,i)=>{const a=-Math.PI/2+2*Math.PI*i/people.length;return {id:'p'+i,name,color:colorAt(i),x:center.x+rx*Math.cos(a),y:center.y+ry*Math.sin(a),allocated:Math.min(100,totals[i])};});
+ const supported=records.map((r,idx)=>{const percents={};let total=0;people.forEach((p,i)=>{const v=totals[i]>100?100*r.values[i]/totals[i]:r.values[i];percents[p]=v;total+=v;});return {...r,id:r.group+'|'+r.name,percents,total,ordinal:idx};}).filter(r=>r.total>0).sort((a,b)=>b.total-a.total||a.ordinal-b.ordinal);
+ const max=Math.max(1,...supported.map(r=>r.total));const idols=supported.map((r,i)=>{let xx=0,yy=0,sum=0,best=-1,leader=0;r.values.forEach((_,j)=>{const w=r.percents[people[j]];xx+=participants[j].x*w;yy+=participants[j].y*w;sum+=w;if(w>best){best=w;leader=j;}});const angle=i*2.39996323,rr=12+Math.sqrt(r.total/max)*30;const x=center.x+(xx/sum-center.x)*.76+Math.cos(angle)*20;const y=center.y+(yy/sum-center.y)*.76+Math.sin(angle)*20;return {id:r.id,name:r.name,group:r.group,x,y,ax:x,ay:y,r:rr,total:r.total,percents:r.percents,owner:people[leader]};});
+ for(let iter=0;iter<260;iter++){for(let i=0;i<idols.length;i++)for(let j=i+1;j<idols.length;j++){let a=idols[i],b=idols[j],dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy)||.01,min=a.r+b.r+24;if(dist<min){if(dist<.1){dx=Math.cos(i+j)*.2;dy=Math.sin(i+j)*.2;dist=Math.hypot(dx,dy);}const mag=(min-dist)*.53/dist;a.x-=dx*mag;a.y-=dy*mag;b.x+=dx*mag;b.y+=dy*mag;}}for(const n of idols){n.x+=(n.ax-n.x)*.012;n.y+=(n.ay-n.y)*.012;n.x=clamp(n.x,260,WORLD.w-260);n.y=clamp(n.y,175,WORLD.h-175);}}
+ return {participants,idols,originalCSV:text};}
+function makeFromBase(obj){if(!Array.isArray(obj.participants)||!Array.isArray(obj.idols))throw Error('Invalid base JSON');const vp=obj.viewport||{width:1000,height:760};const sx=WORLD.w/(vp.width||1000),sy=WORLD.h/(vp.height||760),cx=(vp.cx??(vp.width||1000)/2),cy=(vp.cy??(vp.height||760)/2);const people=obj.participants.map((p,i)=>({id:'p'+i,name:p.nickname||p.name||'person'+i,color:p.color||colorAt(i),x:((p.x??(cx+Math.cos(-Math.PI/2+2*Math.PI*i/obj.participants.length)*(vp.rOuter||296)))*sx),y:((p.y??(cy+Math.sin(-Math.PI/2+2*Math.PI*i/obj.participants.length)*(vp.rOuter||296)))*sy),allocated:p.allocated??100}));const idols=obj.idols.map((n,i)=>{const pp=n.percents||{},leader=people.reduce((b,p)=>Number(pp[p.name]||0)>Number(pp[b.name]||0)?p:b,people[0]);return {id:n.id||n.group+'|'+n.name,name:n.name,group:groupKey(n.group),x:n.x*sx,y:n.y*sy,r:clamp((n.r||16)*1.38,13,50),total:n.totalReceived||n.total||0,percents:pp,owner:leader?.name||''};});return {participants:people,idols,originalCSV:obj.originalCSV||'',legacy:obj};}
+// V4 path format: anchor position + relative incoming/outgoing Bézier handles.
+// Routes from V3 remain importable and are converted to editable cubic paths.
+function makeAnchor(x,y){return {x,y,in:{x:0,y:0},out:{x:0,y:0}}}
+function copyAnchor(a){return {x:a.x,y:a.y,in:{x:a.in?.x||0,y:a.in?.y||0},out:{x:a.out?.x||0,y:a.out?.y||0}}}
+function migrateRoute(r){
+  const row={...r};
+  if(!Array.isArray(row.bezier)||row.bezier.length<2){
+    const pts=(row.points||[]).filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.y));
+    if(pts.length<2)return {...row,bezier:[],taper:.24,curveVersion:4};
+    const count=Math.min(13,pts.length),sample=Array.from({length:count},(_,i)=>pts[Math.round(i*(pts.length-1)/(count-1))]);
+    row.bezier=sample.map((p,i)=>{
+      const prev=sample[Math.max(0,i-1)],next=sample[Math.min(sample.length-1,i+1)];
+      const x=(next.x-prev.x)/6,y=(next.y-prev.y)/6;
+      return {x:p.x,y:p.y,in:i===0?{x:0,y:0}:{x:-x,y:-y},out:i===sample.length-1?{x:0,y:0}:{x,y}};
+    });
+  }
+  row.bezier=row.bezier.map(copyAnchor);
+  if(!Number.isFinite(Number(row.taper)))row.taper=.24;
+  if(row.curveVersion!==4 && row.taper>1)row.taper=1/row.taper;
+  row.taper=clamp(Number(row.taper),.08,1);
+  row.curveVersion=4;
+  return row;
+}
+function normalizeRoutes(){model.routes=(model.routes||[]).map(migrateRoute).filter(r=>r.bezier.length>=2);}
+function liveBezier(r){
+  const anchors=(r.bezier||[]).map(copyAnchor);
+  if(anchors.length<2)return anchors;
+  const src=model.participants.find(p=>p.id===r.source),tar=model.idols.find(n=>n.id===r.target);
+  if(src){anchors[0].x=src.x;anchors[0].y=src.y;}
+  if(tar){const end=anchors.at(-1);end.x=tar.x;end.y=tar.y;}
+  return anchors;
+}
+function sampleBezier(anchors){
+  if(anchors.length<2)return[];
+  const result=[];
+  for(let i=1;i<anchors.length;i++){
+    const a=anchors[i-1],b=anchors[i],p0=a,p1={x:a.x+a.out.x,y:a.y+a.out.y},p2={x:b.x+b.in.x,y:b.y+b.in.y},p3=b;
+    const rough=Math.hypot(p1.x-p0.x,p1.y-p0.y)+Math.hypot(p2.x-p1.x,p2.y-p1.y)+Math.hypot(p3.x-p2.x,p3.y-p2.y);
+    const steps=clamp(Math.ceil(rough/5),8,220);
+    for(let j=i===1?0:1;j<=steps;j++){
+      const t=j/steps,u=1-t;
+      result.push({x:u*u*u*p0.x+3*u*u*t*p1.x+3*u*t*t*p2.x+t*t*t*p3.x,y:u*u*u*p0.y+3*u*u*t*p1.y+3*u*t*t*p2.y+t*t*t*p3.y});
+    }
+  }
+  return result;
+}
+function draftAnchors(){
+  const d=model.penDraft;
+  if(!d)return [];
+  const a=d.bezier.map(copyAnchor);
+  const tip=d.snap||d.hover;
+  if(tip && a.length){const last=a.at(-1),dx=tip.x-last.x,dy=tip.y-last.y;
+    if(Math.hypot(dx,dy)>2){const ghost=makeAnchor(tip.x,tip.y);ghost.in={x:-dx*.23,y:-dy*.23};if(!last.out.x&&!last.out.y)last.out={x:dx*.23,y:dy*.23};a.push(ghost);}
+  }
+  return a;
+}
+function syncPenControls(){
+  const pen=model.tool==='offense'||model.tool==='defense',d=model.penDraft;
+  ui('penControls').hidden=!pen;
+  ui('penStatus').textContent=d?t('penActive').replace('{n}',d.bezier.length):t(model.tool==='defense'?'defensePenIdle':'penIdle');
+  ui('finishPen').disabled=!d||d.bezier.length<2;
+}
+function finishPen(){
+  const d=model.penDraft;
+  if(!d)return;
+  if(d.bezier.length<2){toast(t('penTooShort'));return;}
+  const anchors=d.bezier.map(copyAnchor),tar=d.target?model.idols.find(n=>n.id===d.target):null;
+  if(tar){anchors.at(-1).x=tar.x;anchors.at(-1).y=tar.y;}
+  pushUndo();
+  // Unattached routes have no source node; use the selected faction for their color.
+  const row={id:uidNext(),source:d.source??null,faction:d.faction??d.source??null,target:tar?.id||null,kind:d.kind,bezier:anchors,weight:d.weight,taper:d.taper,visible:true,curveVersion:4};
+  model.routes.push(row);
+  model.selectedRoute=row.id;model.selectedNode=null;model.selectedAnchor=null;
+  model.penDraft=null;model.drag=null;
+  showInspector();syncPenControls();persist();scheduleDraw();toast(t('drawn'));
+}
+function cancelPen(){model.penDraft=null;model.drag=null;syncPenControls();scheduleDraw()}
+function hitBezierControl(p,route){
+  if(!route?.bezier?.length)return null;
+  const list=liveBezier(route),radius=12/model.view.z;
+  // Handles have precedence over anchors.
+  for(let i=list.length-1;i>=0;i--){
+    for(const side of ['out','in']){
+      if((i===0&&side==='in')||(i===list.length-1&&side==='out'))continue;
+      const h=list[i][side];if(Math.hypot(h.x,h.y)<.01)continue;
+      if(Math.hypot(p.x-list[i].x-h.x,p.y-list[i].y-h.y)<radius)return {type:'handle',index:i,side};
+    }
+  }
+  // A free start or free endpoint can be repositioned; attached endpoints are locked to their dots.
+  for(let i=0;i<list.length;i++){
+    if(i===0 && route.source)continue;
+    if(i===list.length-1 && route.target)continue;
+    if(Math.hypot(p.x-list[i].x,p.y-list[i].y)<radius)return {type:'anchor',index:i};
+  }
+  return null;
+}
+function drawBezierControls(context,anchors,color,draft=false){
+  if(!anchors?.length)return;
+  context.save();context.lineWidth=1.8;context.strokeStyle=cssRGBA(color,.7);
+  for(let i=0;i<anchors.length;i++){
+    const a=anchors[i],sides=i===0?['out']:i===anchors.length-1?['in']:['in','out'];
+    for(const side of sides){const h=a[side],x=a.x+h.x,y=a.y+h.y;if(Math.hypot(h.x,h.y)<.05)continue;
+      context.beginPath();context.moveTo(a.x,a.y);context.lineTo(x,y);context.stroke();
+      context.beginPath();context.arc(x,y,6,0,Math.PI*2);context.fillStyle='#fff';context.fill();context.lineWidth=2.5;context.stroke();context.lineWidth=1.8;
+    }
+    context.fillStyle=draft?'#fff6dc':'#fff';context.strokeStyle=color;context.lineWidth=2.5;context.fillRect(a.x-6,a.y-6,12,12);context.strokeRect(a.x-6,a.y-6,12,12);
+  }
+  context.restore();
+}
+function relaxHandles(r){
+  const a=r.bezier;if(!a||a.length<2)return;
+  for(let i=0;i<a.length;i++){
+    const previous=a[Math.max(0,i-1)],next=a[Math.min(a.length-1,i+1)];
+    const dx=(next.x-previous.x)/6,dy=(next.y-previous.y)/6;
+    a[i].in=i===0?{x:0,y:0}:{x:-dx,y:-dy};
+    a[i].out=i===a.length-1?{x:0,y:0}:{x:dx,y:dy};
+  }
+}
+function snapshot(){return JSON.stringify({participants:model.participants,idols:model.idols,routes:model.routes,source:model.baseText})}
+function pushUndo(){undoStack.push(snapshot());if(undoStack.length>45)undoStack.shift();redoStack.length=0;updateUndo()}
+function updateUndo(){ui('undoBtn').disabled=!undoStack.length;ui('redoBtn').disabled=!redoStack.length;}
+function restoreSnap(s){const obj=JSON.parse(s);model.participants=obj.participants;model.idols=obj.idols;model.routes=obj.routes;normalizeRoutes();model.baseText=obj.source||model.baseText;model.selectedRoute=null;model.selectedNode=null;ensureFaction();markTerrain();refreshUI()}
+function undo(){if(!undoStack.length)return;redoStack.push(snapshot());restoreSnap(undoStack.pop());updateUndo()}
+function redo(){if(!redoStack.length)return;undoStack.push(snapshot());restoreSnap(redoStack.pop());updateUndo()}
+function ensureFaction(){if(!model.participants.some(p=>p.id===model.selectedFaction))model.selectedFaction=model.participants[0]?.id||null}
+function chooseBase(base,legacyRoutes){pushUndo();model.participants=base.participants;model.idols=base.idols;model.routes=legacyRoutes||[];normalizeRoutes();model.baseText=base.originalCSV||'';model.selectedRoute=null;model.selectedNode=null;ensureFaction();markTerrain();fit();refreshUI();try{localStorage.setItem('sakamichi-frontline-v3',snapshot())}catch(e){}toast(t('loaded'))}
+function importDocument(text,isCSV){if(isCSV){chooseBase(makeFromCSV(text));return;}const obj=JSON.parse(text);if(obj.format==='sakamichi-freehand-frontlines'&&Array.isArray(obj.idols)&&Array.isArray(obj.routes)){pushUndo();const scaleX=WORLD.w/(obj.world?.w||WORLD.w),scaleY=WORLD.h/(obj.world?.h||WORLD.h);model.participants=obj.participants.map(p=>({...p,x:p.x*scaleX,y:p.y*scaleY}));model.idols=obj.idols.map(p=>({...p,x:p.x*scaleX,y:p.y*scaleY}));model.routes=obj.routes.map(r=>migrateRoute({...r,points:(r.points||[]).map(p=>({x:p.x*scaleX,y:p.y*scaleY})),bezier:r.bezier?.map(a=>({x:a.x*scaleX,y:a.y*scaleY,in:{x:(a.in?.x||0)*scaleX,y:(a.in?.y||0)*scaleY},out:{x:(a.out?.x||0)*scaleX,y:(a.out?.y||0)*scaleY}})),anchors:r.anchors?{source:{x:r.anchors.source.x*scaleX,y:r.anchors.source.y*scaleY},target:{x:r.anchors.target.x*scaleX,y:r.anchors.target.y*scaleY}}:null}));model.baseText=obj.originalCSV||'';if(obj.settings){model.opacity=clamp(Number(obj.settings.opacity)||70,0,100);model.spread=clamp(Number(obj.settings.spread)||240,100,500);model.idolColors=obj.settings.idolColors==='group'?'group':'owner';}model.selectedRoute=null;model.selectedNode=null;ensureFaction();markTerrain();fit();refreshUI();toast(t('loaded'));return;}
+ const b=(obj.format==='sakamichi-base-territory')?obj:obj.baseTerritory;if(!b)throw Error('Unknown JSON');const base=makeFromBase(b);let routes=[];if(obj.assignments&&Array.isArray(obj.participants)){const oldP=Object.fromEntries(obj.participants.map(p=>[p.id,p]));for(const [key,a] of Object.entries(obj.assignments)){const [oldId,memberId]=key.split('__');const old=oldP[oldId],p=base.participants.find(p=>p.name===old?.name),idol=base.idols.find(n=>n.id===memberId);if(!p||!idol)continue;for(const typ of ['offense','defense'])if((a[typ]||0)>0){const pts=defaultCurve(p,idol,typ==='offense'?-45:45);routes.push({id:uidNext(),source:p.id,target:idol.id,kind:typ,weight:Math.max(1,a[typ]*1.5),taper:.24,points:pts,anchors:{source:{x:p.x,y:p.y},target:{x:idol.x,y:idol.y}},visible:true});}}}chooseBase(base,routes)}
+function defaultCurve(a,b,bend){const pts=[];for(let i=0;i<=24;i++){const t=i/24,dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,s=Math.sin(Math.PI*t)*bend;pts.push({x:a.x+dx*t-dy/d*s,y:a.y+dy*t+dx/d*s});}return pts}
+function markTerrain(){terrainDirty=true;planTerrain();scheduleDraw()}
+function planTerrain(){if(terrainJob)clearTimeout(terrainJob);terrainJob=setTimeout(()=>{terrainJob=null;renderTerrain();scheduleDraw()},140)}
+function renderTerrain(){terrainDirty=false;const w=620,h=425;const c=document.createElement('canvas');c.width=w;c.height=h;const cc=c.getContext('2d');const im=cc.createImageData(w,h),pix=im.data;const spread=model.spread;const groups=model.participants;const centers=model.idols.map(n=>({x:n.x,y:n.y,entries:groups.map((p,i)=>[i,Number(n.percents[p.name]||0)]).filter(x=>x[1]>0)}));const col=groups.map(p=>hexRGB(p.color));const res=new Float64Array(groups.length),limit2=(spread*3)**2,den=2*spread*spread;
+ for(let yy=0;yy<h;yy++){const y=(yy+.5)*WORLD.h/h;for(let xx=0;xx<w;xx++){const x=(xx+.5)*WORLD.w/w;res.fill(0);let sum=0;for(const n of centers){const dx=n.x-x,dy=n.y-y,d=dx*dx+dy*dy;if(d>limit2)continue;const f=Math.exp(-d/den);for(const [i,pct]of n.entries){const v=f*pct;res[i]+=v;sum+=v}}if(sum<.08)continue;let red=0,green=0,blue=0,ws=0;for(let i=0;i<res.length;i++){if(!res[i])continue;const z=Math.pow(res[i]/sum,2.45);red+=z*col[i][0];green+=z*col[i][1];blue+=z*col[i][2];ws+=z;}if(!ws)continue;const idx=(yy*w+xx)*4;pix[idx]=red/ws;pix[idx+1]=green/ws;pix[idx+2]=blue/ws;pix[idx+3]=Math.round(216*Math.min(1,Math.sqrt(sum/22)));}}
+ cc.putImageData(im,0,0);terrainCanvas=c}
+function coords(evt){const r=can.getBoundingClientRect();return {x:evt.clientX-r.left,y:evt.clientY-r.top}}
+function world(s){return {x:(s.x-model.view.x)/model.view.z,y:(s.y-model.view.y)/model.view.z}}
+function screen(p){return {x:p.x*model.view.z+model.view.x,y:p.y*model.view.z+model.view.y}}
+function zoomAt(s,newZ){const old=model.view.z,newZoom=clamp(newZ,.18,3.6),wx=(s.x-model.view.x)/old,wy=(s.y-model.view.y)/old;model.view.z=newZoom;model.view.x=s.x-wx*newZoom;model.view.y=s.y-wy*newZoom;scheduleDraw();updateZoom()}
+function fit(){if(cssW<1||cssH<1)measure();const z=Math.min((cssW-75)/WORLD.w,(cssH-90)/WORLD.h);model.view.z=clamp(z,.18,2);model.view.x=(cssW-WORLD.w*model.view.z)/2;model.view.y=(cssH-WORLD.h*model.view.z)/2;scheduleDraw();updateZoom()}
+function updateZoom(){ui('zoomValue').textContent=Math.round(model.view.z*100)+'%'}
+function measure(){const dpr=Math.min(devicePixelRatio||1,2),b=can.getBoundingClientRect();cssW=b.width;cssH=b.height;if(can.width!==Math.round(cssW*dpr)||can.height!==Math.round(cssH*dpr)){can.width=Math.round(cssW*dpr);can.height=Math.round(cssH*dpr);}scheduleDraw()}
+function scheduleDraw(){if(!drawQueued){drawQueued=true;requestAnimationFrame(draw)}}
+function smoothPoints(pts){if(pts.length<=2)return pts;const out=[pts[0]];for(let i=0;i<pts.length-1;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)],dist=Math.hypot(p2.x-p1.x,p2.y-p1.y),steps=clamp(Math.ceil(dist/5),2,12);for(let k=1;k<=steps;k++){const t=k/steps,t2=t*t,t3=t2*t;out.push({x:.5*((2*p1.x)+(-p0.x+p2.x)*t+(2*p0.x-5*p1.x+4*p2.x-p3.x)*t2+(-p0.x+3*p1.x-3*p2.x+p3.x)*t3),y:.5*((2*p1.y)+(-p0.y+p2.y)*t+(2*p0.y-5*p1.y+4*p2.y-p3.y)*t2+(-p0.y+3*p1.y-3*p2.y+p3.y)*t3)});}}return out}
+function effectiveRoutePoints(r){return sampleBezier(liveBezier(r))}
+// The maximum cross-section is always at the route origin (free or attached).
+// The taper is the fraction of the origin width remaining at the destination.
+function taperWidth(weight,taper,t){
+  const start=clamp(Number(weight)||1,.5,12)*2.1+3;
+  const end=start*clamp(Number(taper)||.24,.08,1);
+  const f=clamp(t,0,1);
+  return start+(end-start)*(f*f*(3-2*f));
+}
+function drawVariablePath(context,points,kind,color,weight,taper,selected=false,opacity=1){
+  if(points.length<2)return;
+  const lens=[0];let total=0;
+  for(let i=1;i<points.length;i++){total+=Math.hypot(points[i].x-points[i-1].x,points[i].y-points[i-1].y);lens.push(total)}
+  if(total<.001)return;
+  const widths=points.map((_,i)=>taperWidth(weight,taper,lens[i]/total));
+  context.save();context.globalAlpha=opacity;context.lineCap='round';context.lineJoin='round';
+  if(selected){context.beginPath();context.moveTo(points[0].x,points[0].y);points.slice(1).forEach(p=>context.lineTo(p.x,p.y));context.lineWidth=Math.max(...widths)+6;context.strokeStyle='rgba(64,43,79,.2)';context.stroke();}
+  if(kind==='offense'){
+    // Continuous filled ribbon avoids segmented brush artifacts as the width falls toward the target.
+    const left=[],right=[];
+    points.forEach((p,i)=>{
+      const prev=points[Math.max(0,i-1)],next=points[Math.min(i+1,points.length-1)];
+      const dx=next.x-prev.x,dy=next.y-prev.y,d=Math.hypot(dx,dy)||1,perpX=-dy/d,perpY=dx/d,w=widths[i]/2;
+      left.push({x:p.x+perpX*w,y:p.y+perpY*w});right.push({x:p.x-perpX*w,y:p.y-perpY*w});
+    });
+    context.beginPath();context.moveTo(left[0].x,left[0].y);
+    left.slice(1).forEach(p=>context.lineTo(p.x,p.y));
+    right.reverse().forEach(p=>context.lineTo(p.x,p.y));context.closePath();context.fillStyle=color;context.fill();
+  }else{
+    for(let i=1;i<points.length;i++){
+      const mid=(lens[i-1]+lens[i])*.5;
+      if(Math.floor(mid/22)%2===1)continue;
+      context.beginPath();context.moveTo(points[i-1].x,points[i-1].y);context.lineTo(points[i].x,points[i].y);
+      context.strokeStyle=color;context.lineWidth=(widths[i]+widths[i-1])/2;context.stroke();
+    }
+  }
+  const last=points.at(-1),prev=points[Math.max(0,points.length-5)],angle=Math.atan2(last.y-prev.y,last.x-prev.x),endW=widths.at(-1);
+  if(kind==='offense'){
+    const len=Math.min(widths[0]*1.05,8+endW*1.2),half=endW*.8;
+    context.fillStyle=color;context.beginPath();context.moveTo(last.x+Math.cos(angle)*len*.55,last.y+Math.sin(angle)*len*.55);
+    context.lineTo(last.x-Math.cos(angle)*len*.45-Math.sin(angle)*half,last.y-Math.sin(angle)*len*.45+Math.cos(angle)*half);
+    context.lineTo(last.x-Math.cos(angle)*len*.45+Math.sin(angle)*half,last.y-Math.sin(angle)*len*.45-Math.cos(angle)*half);
+    context.closePath();context.fill();
+  }
+  // Defense has no endpoint symbol: leave the end as a clean tapered dash.
+  context.restore();
+}
+
+// Compatibility drawing helpers retained from V3. Both are used by the
+// canvas renderer; dropping idolColor previously aborted drawing before nodes.
+function drawLine(context, a, b, color, alpha=.19, width=1.4) {
+  context.beginPath();
+  context.strokeStyle=cssRGBA(color,alpha);
+  context.lineWidth=width;
+  context.moveTo(a.x,a.y);
+  context.lineTo(b.x,b.y);
+  context.stroke();
+}
+function idolColor(node) {
+  if (model.idolColors==='group') return GROUP_COLORS[node.group] || '#ac9aab';
+  return model.participants.find(p=>p.name===node.owner)?.color || '#9b8fad';
+}
+// Free-start routes use the selected faction for color; attachment is optional.
+function routeFaction(route){return model.participants.find(p=>p.id===(route.faction??route.source));}
+function routeColor(route){return routeFaction(route)?.color || '#4a9ebc';}
+
+function draw(){drawQueued=false;const dpr=Math.min(devicePixelRatio||1,2);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cssW,cssH);ctx.fillStyle='#f9f6fb';ctx.fillRect(0,0,cssW,cssH);ctx.save();ctx.translate(model.view.x,model.view.y);ctx.scale(model.view.z,model.view.z);
+ const grid=85;ctx.lineWidth=1;const left=clamp(-model.view.x/model.view.z,0,WORLD.w),right=clamp((cssW-model.view.x)/model.view.z,0,WORLD.w),top=clamp(-model.view.y/model.view.z,0,WORLD.h),bottom=clamp((cssH-model.view.y)/model.view.z,0,WORLD.h);ctx.strokeStyle='#e8e0eb';ctx.globalAlpha=.55;ctx.beginPath();for(let x=Math.floor(left/grid)*grid;x<right;x+=grid){ctx.moveTo(x,top);ctx.lineTo(x,bottom)}for(let y=Math.floor(top/grid)*grid;y<bottom;y+=grid){ctx.moveTo(left,y);ctx.lineTo(right,y)}ctx.stroke();ctx.globalAlpha=1;
+ ctx.fillStyle='#fffdfa';ctx.globalAlpha=.38;ctx.fillRect(0,0,WORLD.w,WORLD.h);ctx.globalAlpha=1;ctx.strokeStyle='#dcd3e3';ctx.lineWidth=2;ctx.strokeRect(0,0,WORLD.w,WORLD.h);
+ if(model.showTerritories&&terrainCanvas){ctx.globalAlpha=model.opacity/100;ctx.imageSmoothingEnabled=true;ctx.drawImage(terrainCanvas,0,0,WORLD.w,WORLD.h);ctx.globalAlpha=1;}
+ if(model.showBiasLinks)for(const n of model.idols)for(const p of model.participants){const pct=n.percents?.[p.name]||0;if(pct>.1)drawLine(ctx,p,n,p.color,clamp(.045+pct/450,.045,.24),clamp(pct/9,.6,2.5));}
+ // Routes are separate from underlying love percentages.
+ for(const r of model.routes){if(r.visible===false)continue;const col=routeColor(r);const pts=effectiveRoutePoints(r);drawVariablePath(ctx,pts,r.kind,col,r.weight,r.taper,model.selectedRoute===r.id,r.kind==='defense'?.9:.89);}
+   if(model.penDraft){
+    const d=model.penDraft,col=routeColor(d),a=draftAnchors(),pts=sampleBezier(a);
+    drawVariablePath(ctx,pts,d.kind,col,d.weight,d.taper,false,.62);
+    drawBezierControls(ctx,d.bezier,col,true);
+    if(d.snap){ctx.beginPath();ctx.strokeStyle='#fff';ctx.lineWidth=6;ctx.arc(d.snap.x,d.snap.y,d.snap.r+13,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.strokeStyle='#805ec1';ctx.lineWidth=3.5;ctx.arc(d.snap.x,d.snap.y,d.snap.r+13,0,Math.PI*2);ctx.stroke();}
+  }
+  const selected=model.routes.find(r=>r.id===model.selectedRoute);
+  if(selected && model.tool==='move')drawBezierControls(ctx,liveBezier(selected),routeColor(selected));const labelRects=[];for(const n of model.idols){const col=idolColor(n),sel=model.selectedNode?.type==='idol'&&model.selectedNode.id===n.id;ctx.save();ctx.shadowColor='#5c52652c';ctx.shadowBlur=13;ctx.shadowOffsetY=4;ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.lineWidth=sel?5:3.5;ctx.strokeStyle=sel?'#3a2d45':'#fff';ctx.stroke();ctx.restore();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font=`800 ${clamp(n.r*.58,11,19)}px "Noto Sans JP", sans-serif`;ctx.fillText(n.name.slice(0,n.r>30?3:2),n.x,n.y+5);if(model.showLabels){ctx.lineWidth=4;ctx.strokeStyle='#fffdfd';ctx.fillStyle='#433a4b';ctx.font='800 15px "Noto Sans JP",sans-serif';const textW=ctx.measureText(n.name).width;const rect={x:n.x-textW/2-5,y:n.y+n.r+7,w:textW+10,h:20};if(!labelRects.some(r=>rect.x<r.x+r.w&&rect.x+rect.w>r.x&&rect.y<r.y+r.h&&rect.y+rect.h>r.y)){ctx.strokeText(n.name,n.x,n.y+n.r+21);ctx.fillText(n.name,n.x,n.y+n.r+21);labelRects.push(rect);}}}
+ for(const p of model.participants){const selected=p.id===model.selectedFaction;ctx.save();ctx.shadowColor=p.color+'99';ctx.shadowBlur=selected?25:10;ctx.beginPath();ctx.arc(p.x,p.y,selected?21:17,0,Math.PI*2);ctx.fillStyle=p.color;ctx.fill();ctx.shadowBlur=0;ctx.lineWidth=selected?6:4;ctx.strokeStyle=selected?'#46304c':'#fff';ctx.stroke();ctx.restore();ctx.textAlign='center';ctx.font='900 18px "Noto Sans JP", sans-serif';ctx.lineWidth=5;ctx.strokeStyle='#fff';ctx.fillStyle='#292232';ctx.strokeText(p.name,p.x,p.y-34);ctx.fillText(p.name,p.x,p.y-34);}
+ ctx.restore();if(model.hover&&model.hoverScreen){let text=model.hover.name||model.hover.id||'';if(model.hover.group)text+=' · '+model.hover.group;if(model.hover.kind)text=model.hover.kind+' / '+model.hover.id;const px=clamp(model.hoverScreen.x+18,10,cssW-290),py=clamp(model.hoverScreen.y-37,72,cssH-46);ctx.font='750 13px "Noto Sans JP",sans-serif';const width=Math.min(265,ctx.measureText(text).width+24);ctx.fillStyle='rgba(43,34,52,.94)';ctx.beginPath();ctx.roundRect(px,py,width,31,10);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(text,px+12,py+20);}const mode=model.tool;if(mode==='offense'||mode==='defense'){ctx.fillStyle='rgba(255,255,255,.92)';ctx.strokeStyle='#dcd3e3';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(cssW/2-130,cssH-67,260,34,17);ctx.fill();ctx.stroke();ctx.font='750 12px sans-serif';ctx.textAlign='center';ctx.fillStyle='#6e617b';ctx.fillText(t(model.tool==='defense'?'defenseDrawHint':'drawHint'),cssW/2,cssH-46);}
+ }
+function distanceToSegment(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,den=dx*dx+dy*dy;const t=den?clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/den,0,1):0;return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)}
+function findNode(p,radius=24){const all=[...model.participants.map(n=>({...n,type:'participant'})),...model.idols.map(n=>({...n,type:'idol'}))];let best=null,bd=Infinity;for(let i=all.length-1;i>=0;i--){const n=all[i],dist=Math.hypot(p.x-n.x,p.y-n.y),max=(n.type==='participant'?22:n.r)+radius/model.view.z;if(dist<max&&dist<bd){bd=dist;best=n}}return best}
+function findTarget(p){let best=null,bd=Infinity;for(const n of model.idols){const d=Math.hypot(p.x-n.x,p.y-n.y);if(d<n.r+Math.max(44,42/model.view.z)&&d<bd){best=n;bd=d}}return best}
+// Tighter snap tolerance than the original freehand tool: leaves room to add
+// intermediate handles even between closely spaced idol dots.
+function findPenTarget(p){let best=null,bd=Infinity;for(const n of model.idols){const d=Math.hypot(p.x-n.x,p.y-n.y);if(d<n.r+10/model.view.z&&d<bd){best=n;bd=d}}return best}
+function findRoute(p){let best=null,dBest=18/model.view.z;for(let j=model.routes.length-1;j>=0;j--){const r=model.routes[j];if(r.visible===false)continue;const pts=effectiveRoutePoints(r);for(let i=1;i<pts.length;i++){const d=distanceToSegment(p,pts[i-1],pts[i]);if(d<dBest){best=r;dBest=d;}}}return best}
+function pointerStart(evt){
+  if(evt.button===2)return;
+  can.setPointerCapture(evt.pointerId);
+  const at=coords(evt),w=world(at),hover=findNode(w);
+  if(model.tool==='pan'||model.space||evt.button===1){model.drag={type:'pan',x:at.x,y:at.y,ox:model.view.x,oy:model.view.y};can.className='drag-cursor';return;}
+  if(model.tool==='move'){
+    const sel=model.routes.find(r=>r.id===model.selectedRoute),control=sel?hitBezierControl(w,sel):null;
+    if(control){pushUndo();model.drag={type:'control',route:sel.id,index:control.index,side:control.side,kind:control.type};model.selectedAnchor=control.index;scheduleDraw();return;}
+    if(hover){pushUndo();model.drag={type:'node',id:hover.id,nodeType:hover.type,wx:w.x,wy:w.y,ox:hover.x,oy:hover.y};model.selectedNode={type:hover.type,id:hover.id};if(hover.type==='participant'){model.selectedFaction=hover.id;refreshFaction()}model.selectedRoute=null;showInspector();}
+    else{const edge=findRoute(w);model.selectedRoute=edge?.id||null;model.selectedNode=null;model.selectedAnchor=null;showInspector();}
+    scheduleDraw();return;
+  }
+  if(model.tool!=='offense'&&model.tool!=='defense')return;
+  if(evt.detail>=2 && model.penDraft){finishPen();return;}
+  let d=model.penDraft;
+  if(!d){
+    if(model.tool==='defense'){
+      // Place a detached origin precisely where the user clicks, even over a dot.
+      // The selected faction only supplies this route's color.
+      d=model.penDraft={source:null,faction:model.selectedFaction??null,kind:'defense',bezier:[makeAnchor(w.x,w.y)],target:null,hover:w,snap:null,weight:model.weight,taper:model.taper};
+    }else{
+      // Offensive Bézier routes may start anywhere. Clicking on a participant dot
+      // still offers an attached start; other starts remain fully draggable.
+      const clicked=hover?.type==='participant' ? model.participants.find(n=>n.id===hover.id) : null;
+      if(clicked){model.selectedFaction=clicked.id;refreshFaction();}
+      const origin=clicked||w;
+      d=model.penDraft={source:clicked?.id??null,faction:clicked?.id??model.selectedFaction??null,kind:'offense',bezier:[makeAnchor(origin.x,origin.y)],target:null,hover:w,snap:null,weight:model.weight,taper:model.taper};
+    }
+    model.drag={type:'pen-handle',index:0};
+  }else{
+    const n=evt.altKey?null:findPenTarget(w),tip=n||w,last=d.bezier.at(-1);
+    if(Math.hypot(tip.x-last.x,tip.y-last.y)<8/model.view.z)return;
+    const anchor=makeAnchor(tip.x,tip.y);
+    d.bezier.push(anchor);d.target=n?.id||null;
+    model.drag={type:'pen-handle',index:d.bezier.length-1};
+  }
+  can.className='draw-cursor';syncPenControls();scheduleDraw();
+}
+function pointerMove(evt){
+  const at=coords(evt),w=world(at),d=model.drag;
+  if(!d){
+    if(model.penDraft){model.penDraft.hover=w;model.penDraft.snap=findPenTarget(w);syncPenControls();}
+    const nd=findNode(w),rt=nd?null:findRoute(w);model.hover=nd||rt;model.hoverScreen=at;scheduleDraw();return;
+  }
+  if(d.type==='pan'){model.view.x=d.ox+at.x-d.x;model.view.y=d.oy+at.y-d.y;updateZoom();scheduleDraw();return;}
+  if(d.type==='node'){
+    const node=(d.nodeType==='idol'?model.idols:model.participants).find(n=>n.id===d.id);
+    if(!node)return;node.x=clamp(d.ox+w.x-d.wx,10,WORLD.w-10);node.y=clamp(d.oy+w.y-d.wy,10,WORLD.h-10);scheduleDraw();return;
+  }
+  if(d.type==='pen-handle'&&model.penDraft){
+    const a=model.penDraft.bezier[d.index];
+    a.out={x:w.x-a.x,y:w.y-a.y};a.in={x:-a.out.x,y:-a.out.y};
+    model.penDraft.hover=w;scheduleDraw();return;
+  }
+  if(d.type==='control'){
+    const r=model.routes.find(r=>r.id===d.route);if(!r)return;
+    const a=r.bezier[d.index],effective=liveBezier(r)[d.index];
+    if(d.kind==='handle'&&d.side){const next={x:w.x-effective.x,y:w.y-effective.y};a[d.side]=next;if(!evt.altKey){const opposite=d.side==='in'?'out':'in';a[opposite]={x:-next.x,y:-next.y};}}
+    else{a.x=w.x;a.y=w.y;}
+    scheduleDraw();return;
+  }
+}
+function pointerEnd(evt){
+  const d=model.drag;if(!d)return;
+  model.drag=null;
+  can.className=model.tool==='move'?'':'draw-cursor';
+  if(d.type==='node'){markTerrain();persist();scheduleDraw();return;}
+  if(d.type==='control'){persist();scheduleDraw();return;}
+  if(d.type==='pen-handle'&&model.penDraft){
+    const draft=model.penDraft;
+    if(draft.target){finishPen();return;}
+    draft.hover=world(coords(evt));draft.snap=findPenTarget(draft.hover);
+    syncPenControls();scheduleDraw();
+  }
+}
+
+function reducePoints(pts,max){if(pts.length<=max)return pts;const out=[];for(let i=0;i<max;i++)out.push(pts[Math.round(i*(pts.length-1)/(max-1))]);return out}
+function persist(){try{localStorage.setItem('sakamichi-frontline-v3',snapshot())}catch(e){console.warn('localStorage not available',e)}refreshCounts();updateUndo()}
+function refreshCounts(){ui('peopleCount').textContent=model.participants.length;ui('idolCount').textContent=model.idols.length;ui('routeCount').textContent=model.routes.length;ui('hintStatus').textContent=model.tool.toUpperCase()}
+function refreshFaction(){ui('sourceList').innerHTML=model.participants.map(p=>`<button class="sourceChip ${p.id===model.selectedFaction?'active':''}" data-p="${esc(p.id)}"><span class="swatch" style="background:${p.color}"></span>${esc(p.name)}</button>`).join('');ui('sourceList').querySelectorAll('[data-p]').forEach(el=>el.addEventListener('click',()=>{model.selectedFaction=el.dataset.p;refreshFaction();scheduleDraw()}));}
+function showInspector(){const r=model.routes.find(n=>n.id===model.selectedRoute),panel=ui('inspector');panel.hidden=!r;if(!r)return;const p=model.participants.find(n=>n.id===r.source),f=routeFaction(r),n=model.idols.find(n=>n.id===r.target);ui('selectedTitle').textContent=(r.kind==='offense'?(model.lang==='ja'?'攻勢ライン':'Offensive route'):(model.lang==='ja'?'防衛ライン':'Defensive route'))+' #'+r.id;ui('selectedInfo').textContent=(p?.name||(model.lang==='ja'?'自由始点':'Free start'))+' → '+(n?.name||(model.lang==='ja'?'自由終点':'Free end'))+(r.kind==='defense'&&f?' · '+(model.lang==='ja'?'勢力色: ':'Color: ')+f.name:'');ui('routeWeight').value=r.weight;ui('routeWeightVal').textContent=Number(r.weight).toFixed(1);ui('routeTaper').value=r.taper;ui('routeTaperVal').textContent='×'+Number(r.taper).toFixed(1);ui('routeVisible').checked=r.visible!==false;}
+function setLanguage(lang){model.lang=lang;document.documentElement.lang=lang;document.querySelectorAll('[data-i18n]').forEach(el=>{const text=t(el.dataset.i18n);el.textContent=text});ui('ja').classList.toggle('active',lang==='ja');ui('en').classList.toggle('active',lang==='en');showInspector();refreshCounts();scheduleDraw()}
+function refreshUI(){syncPenControls();refreshFaction();refreshCounts();showInspector();ui('territories').checked=model.showTerritories;ui('biasLinks').checked=model.showBiasLinks;ui('labels').checked=model.showLabels;ui('opacity').value=model.opacity;ui('opacityValue').textContent=model.opacity+'%';ui('spread').value=model.spread;ui('spreadValue').textContent=model.spread;ui('idolColors').value=model.idolColors;ui('defaultWeight').value=model.weight;ui('defaultWeightValue').textContent=model.weight.toFixed(1);ui('defaultTaper').value=model.taper;ui('defaultTaperValue').textContent='× '+model.taper.toFixed(1);document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===model.tool));updateUndo();scheduleDraw()}
+function toast(text){const el=ui('toast');el.textContent=text;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2100)}
+function download(content,filename,type){const blob=new Blob([content],{type});const a=document.createElement('a');const url=URL.createObjectURL(blob);a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200)}
+function exportProject(){const project={format:'sakamichi-freehand-frontlines',version:4.3,world:WORLD,participants:model.participants,idols:model.idols,routes:model.routes,originalCSV:model.baseText,settings:{opacity:model.opacity,spread:model.spread,idolColors:model.idolColors}};download(JSON.stringify(project,null,2),'sakamichi_frontlines_bezier_v4_3.json','application/json');toast(t('saved'))}
+function exportPNG(){// full-world resolution, not just the visible zoom area
+ const oldCanvas=can,oldCtx=ctx;const full=document.createElement('canvas');full.width=WORLD.w*2;full.height=WORLD.h*2;const gc=full.getContext('2d');gc.fillStyle='#f9f6fb';gc.fillRect(0,0,full.width,full.height);gc.scale(2,2);gc.fillStyle='#fff';gc.fillRect(0,0,WORLD.w,WORLD.h);if(model.showTerritories&&terrainCanvas){gc.globalAlpha=model.opacity/100;gc.drawImage(terrainCanvas,0,0,WORLD.w,WORLD.h);gc.globalAlpha=1;}if(model.showBiasLinks)for(const n of model.idols)for(const p of model.participants){const pct=n.percents?.[p.name]||0;if(pct>0)drawLine(gc,p,n,p.color,Math.min(.2,pct/350),clamp(pct/9,.5,2.5));}for(const r of model.routes){if(r.visible===false)continue;const col=routeColor(r);drawVariablePath(gc,effectiveRoutePoints(r),r.kind,col,r.weight,r.taper,false,.9)}for(const n of model.idols){gc.beginPath();gc.arc(n.x,n.y,n.r,0,Math.PI*2);gc.fillStyle=idolColor(n);gc.fill();gc.strokeStyle='#fff';gc.lineWidth=3;gc.stroke();gc.fillStyle='#fff';gc.textAlign='center';gc.font='bold 15px "Noto Sans JP",sans-serif';gc.fillText(n.name.slice(0,2),n.x,n.y+5);if(model.showLabels){gc.strokeStyle='#fff';gc.lineWidth=5;gc.strokeText(n.name,n.x,n.y+n.r+21);gc.fillStyle='#352a3b';gc.fillText(n.name,n.x,n.y+n.r+21)}}for(const p of model.participants){gc.beginPath();gc.arc(p.x,p.y,18,0,Math.PI*2);gc.fillStyle=p.color;gc.fill();gc.strokeStyle='white';gc.lineWidth=4;gc.stroke();gc.textAlign='center';gc.font='bold 21px "Noto Sans JP",sans-serif';gc.strokeStyle='white';gc.lineWidth=5;gc.strokeText(p.name,p.x,p.y-30);gc.fillStyle='#34293d';gc.fillText(p.name,p.x,p.y-30)}
+ full.toBlob(blob=>{if(!blob){toast('PNG error');return;}const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='sakamichi_frontlines_map.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)},'image/png')}
+function changeTool(mode){if(model.penDraft)cancelPen();model.tool=mode;if(mode!=='move')model.selectedRoute=null;showInspector();document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',mode===b.dataset.mode));can.className=mode==='offense'||mode==='defense'?'draw-cursor':'';syncPenControls();refreshCounts();scheduleDraw()}
+function init(){measure();let saved=false;try{const v=localStorage.getItem('sakamichi-frontline-v3');if(v){const o=JSON.parse(v);if(o.participants?.length&&o.idols?.length){model.participants=o.participants;model.idols=o.idols;model.routes=o.routes||[];normalizeRoutes();model.baseText=o.source||'';saved=true;}}}catch(e){}if(!saved){const base=makeFromCSV(CSV_EXAMPLE);model.participants=base.participants;model.idols=base.idols;model.baseText=CSV_EXAMPLE;}ensureFaction();fit();refreshUI();markTerrain();setLanguage('ja');}
+ui('importBtn').addEventListener('click',()=>ui('importFile').click());ui('importFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{await importDocument(await f.text(),/\.csv$/i.test(f.name));}catch(err){console.error(err);toast(t('error')+': '+err.message);}e.target.value=''});
+ui('saveBtn').addEventListener('click',exportProject);ui('pngBtn').addEventListener('click',exportPNG);ui('undoBtn').addEventListener('click',undo);ui('redoBtn').addEventListener('click',redo);ui('ja').addEventListener('click',()=>setLanguage('ja'));ui('en').addEventListener('click',()=>setLanguage('en'));
+ui('panelToggle').addEventListener('click',()=>ui('controls').classList.toggle('hidden'));
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>changeTool(b.dataset.mode)));
+ui('defaultWeight').addEventListener('input',e=>{model.weight=Number(e.target.value);ui('defaultWeightValue').textContent=model.weight.toFixed(1)});ui('defaultTaper').addEventListener('input',e=>{model.taper=Number(e.target.value);ui('defaultTaperValue').textContent='× '+model.taper.toFixed(1)});
+ui('opacity').addEventListener('input',e=>{model.opacity=Number(e.target.value);ui('opacityValue').textContent=model.opacity+'%';scheduleDraw()});ui('spread').addEventListener('input',e=>{model.spread=Number(e.target.value);ui('spreadValue').textContent=model.spread;markTerrain()});ui('territories').addEventListener('change',e=>{model.showTerritories=e.target.checked;scheduleDraw()});ui('biasLinks').addEventListener('change',e=>{model.showBiasLinks=e.target.checked;scheduleDraw()});ui('labels').addEventListener('change',e=>{model.showLabels=e.target.checked;scheduleDraw()});ui('idolColors').addEventListener('change',e=>{model.idolColors=e.target.value;scheduleDraw()});
+ui('routeWeight').addEventListener('pointerdown',pushUndo);ui('routeTaper').addEventListener('pointerdown',pushUndo);
+ui('routeWeight').addEventListener('input',e=>{const r=model.routes.find(r=>r.id===model.selectedRoute);if(r){r.weight=Number(e.target.value);ui('routeWeightVal').textContent=r.weight.toFixed(1);scheduleDraw();persist()}});
+ui('routeTaper').addEventListener('input',e=>{const r=model.routes.find(r=>r.id===model.selectedRoute);if(r){r.taper=Number(e.target.value);ui('routeTaperVal').textContent='×'+r.taper.toFixed(1);scheduleDraw();persist()}});
+ui('routeVisible').addEventListener('change',e=>{const r=model.routes.find(r=>r.id===model.selectedRoute);if(r){pushUndo();r.visible=e.target.checked;persist();scheduleDraw()}});
+ui('smoothRoute').addEventListener('click',()=>{const r=model.routes.find(r=>r.id===model.selectedRoute);if(r){pushUndo();relaxHandles(r);persist();scheduleDraw()}});
+ui('deleteRoute').addEventListener('click',()=>{if(!model.selectedRoute)return;pushUndo();model.routes=model.routes.filter(r=>r.id!==model.selectedRoute);model.selectedRoute=null;showInspector();persist();scheduleDraw()});
+ui('finishPen').addEventListener('click',finishPen);ui('cancelPen').addEventListener('click',cancelPen);
+ui('zoomIn').addEventListener('click',()=>zoomAt({x:cssW/2,y:cssH/2},model.view.z*1.2));ui('zoomOut').addEventListener('click',()=>zoomAt({x:cssW/2,y:cssH/2},model.view.z/1.2));ui('fitBtn').addEventListener('click',fit);
+can.addEventListener('pointerdown',pointerStart);can.addEventListener('pointermove',pointerMove);can.addEventListener('pointerleave',()=>{model.hover=null;scheduleDraw()});can.addEventListener('pointerup',pointerEnd);can.addEventListener('pointercancel',pointerEnd);can.addEventListener('contextmenu',e=>e.preventDefault());can.addEventListener('wheel',e=>{e.preventDefault();zoomAt(coords(e),model.view.z*Math.exp(-e.deltaY*.0014))},{passive:false});
+window.addEventListener('keydown',e=>{
+ const editing=['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName);
+ if(e.code==='Space'&&!e.repeat&&!editing){model.space=true;e.preventDefault();}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!editing){e.preventDefault();e.shiftKey?redo():undo();}
+ if(!editing&&model.penDraft){
+   if(e.key==='Escape'){e.preventDefault();cancelPen();}
+   if(e.key==='Enter'){e.preventDefault();finishPen();}
+   if(e.key==='Backspace'){e.preventDefault();if(model.penDraft.bezier.length>1)model.penDraft.bezier.pop();else cancelPen();if(model.penDraft){model.penDraft.target=null;syncPenControls();scheduleDraw();}}
+ }else if(e.key==='Delete'&&!editing&&model.selectedRoute){ui('deleteRoute').click();}
+});
+window.addEventListener('keyup',e=>{if(e.code==='Space')model.space=false});window.addEventListener('resize',measure);
+init();
+</script></body></html>
